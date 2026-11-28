@@ -7795,7 +7795,7 @@ function receiveFundsPage() {
 <div class="card">
   <div class="card-header"><div class="card-title">Received Funds History</div><button class="btn btn-ghost btn-sm" onclick="loadReceiveHistory()">${svgIcon("refresh")} Refresh</button></div>
   <div class="table-wrap"><table><thead><tr><th>Time</th><th>Source</th><th>Type</th><th>Amount</th><th>From</th><th>Reference</th><th>Account</th></tr></thead>
-  <tbody id="rcv-hist-tbody"><tr><td colspan="7" style="text-align:center;color:var(--muted)">Click refresh to load</td></tr></tbody></table></div>
+  <tbody id="rcv-hist-tbody"><tr><td colspan="7" style="text-align:center;color:var(--muted)">Loading…</td></tr></tbody></table></div>
 </div>
 </div>
 <script>
@@ -8041,16 +8041,67 @@ function receiveWallet(){
 }
 
 function loadReceiveHistory(){
-  api('GET','/audit/events').then(function(r){
-    var list=r.data.data||r.data||[];
-    var receipts=list.filter(function(e){
-      return e&&e.event_type&&e.event_type.indexOf('RECEIPT')>=0;
+  // Query ledger entries directly — covers SUPE, BANK_FEED, WISE_WEBHOOK,
+  // VAULT_RECEIVE, STRIPE_SEPA, INBOUND, BANK_ACCOUNT, VAULT_CREDIT
+  api('GET','/ledger/entries?pageSize=30').then(function(r){
+    var allEntries = r.data.data || r.data || [];
+    // Filter to inbound/receive sources only
+    var inboundSources = ['SUPE','BANK_FEED','WISE_WEBHOOK','WISE_INCOMING_TRANSFER',
+      'VAULT_RECEIVE','VAULT_CREDIT','STRIPE_SEPA','INBOUND','BANK_ACCOUNT',
+      'BANK_SERVER','GLOBAL_SERVER','VISA_SERVER','M1_SERVER','M1_DIRECT'];
+    var receipts = allEntries.filter(function(e){
+      return e && inboundSources.indexOf(e.source) >= 0;
     }).slice(0,30);
-    var rows=receipts.map(function(e){
-      var d=typeof e.details==='string'?JSON.parse(e.details||'{}'):e.details||{};
-      return '<tr><td style="font-size:.72rem">'+new Date(e.created_at||e.createdAt||Date.now()).toLocaleString()+'</td><td><span class="badge badge-blue">'+(d.source||e.action_type||e.event_type||'—')+'</span></td><td>'+(d.type||d.transferType||'—')+'</td><td><strong>'+(d.currency||'USD')+' '+parseFloat(d.amount||0).toLocaleString()+'</strong></td><td style="font-size:.72rem">'+(d.sender||d.senderName||d.bankName||'—')+'</td><td><code style="font-size:.68rem">'+(d.ref||d.txHash||e.entity_id||'—')+'</code></td><td style="font-size:.72rem">'+(e.resource||'—')+'</td></tr>';
+
+    if(!receipts.length){
+      // Fall back: show all recent ledger entries
+      receipts = allEntries.slice(0,20);
+    }
+
+    var rows = receipts.map(function(e){
+      var meta = e.metadata || {};
+      var creditLine = (e.lines||[]).find(function(l){ return parseFloat(l.credit||0) > 0; });
+      var amt = creditLine ? parseFloat(creditLine.credit).toLocaleString('en-US',{minimumFractionDigits:2}) : '—';
+      var acct = creditLine && creditLine.account ? creditLine.account.code : (meta.destination || '—');
+      var sender = meta.senderName || meta.sender || meta.debtorName || meta.senderBank || '—';
+      var ref = e.reference || '—';
+      var currency = meta.currency || (creditLine && creditLine.currency) || 'USD';
+      var date = new Date(e.createdAt || Date.now()).toLocaleString();
+      var source = e.source || '—';
+      var statusColor = e.status === 'POSTED' ? 'green' : 'blue';
+      return '<tr>'
+        + '<td style="font-size:.72rem">'+date+'</td>'
+        + '<td><span class="badge badge-blue">'+source+'</span></td>'
+        + '<td style="font-size:.72rem">'+e.entryType+'</td>'
+        + '<td><strong>'+currency+' '+amt+'</strong></td>'
+        + '<td style="font-size:.72rem">'+sender+'</td>'
+        + '<td><code style="font-size:.68rem">'+ref.slice(0,32)+'</code></td>'
+        + '<td><span class="badge badge-'+statusColor+'">'+e.status+'</span></td>'
+        + '</tr>';
     }).join('');
-    document.getElementById('rcv-hist-tbody').innerHTML=rows||'<tr><td colspan="7" style="text-align:center;color:var(--muted)">No received funds yet — use the tabs above to receive funds</td></tr>';
+
+    document.getElementById('rcv-hist-tbody').innerHTML = rows ||
+      '<tr><td colspan="7" style="text-align:center;color:var(--muted)">No received funds yet</td></tr>';
+  }).catch(function(){
+    // Fallback: audit events
+    api('GET','/audit/events').then(function(r){
+      var list = r.data.data || r.data || [];
+      var receipts = list.filter(function(e){
+        return e && e.action && (e.action.indexOf('RECEIPT')>=0 || e.action.indexOf('CREDITED')>=0 || e.action.indexOf('INBOUND')>=0);
+      }).slice(0,20);
+      var rows = receipts.map(function(e){
+        var d = typeof e.after==='string' ? JSON.parse(e.after||'{}') : e.after||{};
+        return '<tr><td style="font-size:.72rem">'+new Date(e.createdAt||Date.now()).toLocaleString()+'</td>'
+          +'<td><span class="badge badge-blue">'+(e.action||'—')+'</span></td>'
+          +'<td>—</td>'
+          +'<td><strong>'+(d.currency||'USD')+' '+parseFloat(d.amount||0).toLocaleString('en-US',{minimumFractionDigits:2})+'</strong></td>'
+          +'<td style="font-size:.72rem">'+(d.senderName||'—')+'</td>'
+          +'<td><code style="font-size:.68rem">'+(d.journalEntryRef||e.entityId||'—').slice(0,32)+'</code></td>'
+          +'<td><span class="badge badge-green">POSTED</span></td></tr>';
+      }).join('');
+      document.getElementById('rcv-hist-tbody').innerHTML = rows ||
+        '<tr><td colspan="7" style="text-align:center;color:var(--muted)">No received funds yet</td></tr>';
+    });
   });
 }
 
