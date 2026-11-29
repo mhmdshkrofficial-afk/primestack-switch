@@ -9380,6 +9380,7 @@ function wiseVirtualBankPage() {
   <div class="tab active" data-g="wise" data-t="wise-status" onclick="wiseTab('wise-status',this)">Status &amp; Subscription</div>
   <div class="tab" data-g="wise" data-t="wise-provision" onclick="wiseTab('wise-provision',this)">Provision Account</div>
   <div class="tab" data-g="wise" data-t="wise-list" onclick="wiseTab('wise-list',this)">My Accounts</div>
+  <div class="tab" data-g="wise" data-t="wise-payout" onclick="wiseTab('wise-payout',this)">📤 Send Payout</div>
 </div>
 
 <div id="wise-status" class="tab-pane active" data-g="wise">
@@ -9509,6 +9510,34 @@ function wiseLoadList(){
 wiseLoadConfig();
 }
 
+<div id="wise-payout" class="tab-pane" data-g="wise">
+  <div class="card" style="max-width:600px">
+    <div class="card-title" style="margin-bottom:16px">📤 Send Wise Payout</div>
+    <div class="card-sub" style="margin-bottom:16px">Send funds from your Wise balance to an external bank account.</div>
+    
+    <div class="form-row">
+      <div class="form-group"><label>Amount *</label><input id="wise-p-amount" type="number" placeholder="52262.34" step="0.01"></div>
+      <div class="form-group"><label>Currency *</label>
+        <select id="wise-p-currency"><option value="USD">USD</option></select>
+      </div>
+    </div>
+    
+    <div class="form-group"><label>Account Holder Name *</label><input id="wise-p-acct-name" placeholder="LOUIS CALTEN"></div>
+    
+    <div class="form-row">
+      <div class="form-group"><label>Account Number / IBAN *</label><input id="wise-p-acct-num" class="input-mono" placeholder="029905003783"></div>
+      <div class="form-group"><label>SWIFT / BIC *</label><input id="wise-p-swift" class="input-mono" placeholder="ICICINBBXXX"></div>
+    </div>
+    
+    <div class="form-group"><label>Bank Name</label><input id="wise-p-bank-name" placeholder="ICICI Bank"></div>
+    
+    <button class="btn btn-success" style="width:100%;justify-content:center;padding:11px" onclick="wisePayout()">
+      📤 Send Payout
+    </button>
+    <div id="wise-payout-result" class="result"></div>
+  </div>
+</div>
+
 // WISE VIRTUAL BALANCE - REAL TIME FROM WISE API
 function wiseLoadBalance() {
   var btn = document.querySelector('[onclick="wiseLoadBalance()"]');
@@ -9538,6 +9567,76 @@ function wiseLoadBalance() {
 
 // Auto-load on page load
 setTimeout(wiseLoadBalance, 500);
+}
+
+// WISE PAYOUT FORM
+function wisePayout() {
+  var amount = document.getElementById('wise-p-amount').value.trim();
+  var currency = document.getElementById('wise-p-currency').value || 'USD';
+  var acctName = document.getElementById('wise-p-acct-name').value.trim();
+  var acctNum = document.getElementById('wise-p-acct-num').value.trim();
+  var swift = document.getElementById('wise-p-swift').value.trim();
+  var bankName = document.getElementById('wise-p-bank-name').value.trim();
+  
+  if(!amount || parseFloat(amount) <= 0) {
+    wiseToast('Amount is required and must be positive', 'err');
+    return;
+  }
+  if(!acctName) {
+    wiseToast('Account holder name is required', 'err');
+    return;
+  }
+  if(!acctNum) {
+    wiseToast('Account number is required', 'err');
+    return;
+  }
+  
+  var btn = document.querySelector('[onclick="wisePayout()"]');
+  if(btn) { btn.disabled = true; btn.textContent = 'Processing...'; }
+  
+  fetch('/api/admin/wallets/wise-payout', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      amount: amount,
+      currency: currency,
+      reference: 'PAYOUT-' + Date.now(),
+      description: 'Wise payout to ' + acctName,
+      recipient: {
+        accountHolderName: acctName,
+        accountNumber: acctNum,
+        swiftCode: swift,
+        bankName: bankName,
+        country: 'US',
+        address: {
+          firstLine: '123 Main Street',
+          city: 'New York',
+          state: 'NY',
+          postCode: '10001',
+          country: 'US'
+        }
+      }
+    })
+  }).then(wiseJson).then(function(r) {
+    var res = document.getElementById('wise-payout-result');
+    res.className = 'result show ' + (r.ok ? 'ok' : 'err');
+    res.textContent = r.ok ? r.data.message : (r.data.error || 'Failed');
+    if(r.ok) {
+      wiseToast('Payout sent: ' + amount + ' ' + currency, 'ok');
+      wiseLoadBalance();
+    } else {
+      wiseToast('Failed: ' + (r.data.error || 'HTTP ' + r.status), 'err');
+    }
+  }).catch(function(e) {
+    console.error('Wise payout error:', e);
+    var res = document.getElementById('wise-payout-result');
+    res.className = 'result show err';
+    res.textContent = 'Error: ' + e.message;
+    wiseToast('Error: ' + e.message, 'err');
+  }).finally(function() {
+    if(btn) { btn.disabled = false; btn.textContent = '📤 Send Payout'; }
+  });
+}
 </script>`);
 }
 
