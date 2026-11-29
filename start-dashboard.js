@@ -6726,6 +6726,7 @@ var VAULT_ACCOUNTS = {
 // ── Refresh all vault balances ───────────────────
 function vbRefresh() {
   api('GET', '/ledger/accounts').then(function(r) {
+    console.log('Ledger accounts response:', r);
     var accounts = r.data.data || r.data || [];
 
     var map = {};
@@ -6753,11 +6754,16 @@ function vbRefresh() {
     
     // Also fetch Wise balance
     api('GET', '/admin/wallets/wise-balance?currency=USD').then(function(r) {
+      console.log('Wise balance response:', r);
       var balance = r.data;
       if (balance && balance.amount) {
         document.getElementById('vb-bal-wise').textContent = 'USD ' + parseFloat(balance.amount).toLocaleString('en-US', { minimumFractionDigits: 2 });
+      } else {
+        console.warn('No balance data in response:', balance);
+        document.getElementById('vb-bal-wise').textContent = '—';
       }
-    }).catch(function() {
+    }).catch(function(err) {
+      console.error('Wise balance fetch failed:', err);
       document.getElementById('vb-bal-wise').textContent = '—';
     });
     
