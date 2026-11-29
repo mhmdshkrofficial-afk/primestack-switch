@@ -1,0 +1,17 @@
+DISBURSE PAGE FIXES NEEDED:
+
+1. The source dropdown in dsbToBank() uses 'TERMINAL-EP022162-USD' but this account doesn't exist
+2. The actual account that exists is 'MERCHANT-MERCHANT-001-USD' (balance: $4,900)
+3. PLATFORM:RESERVE:USD exists (balance: $52,250)
+
+FIX: Update the disburse page to use MERCHANT-MERCHANT-001-USD instead of TERMINAL-EP022162-USD
+
+The code is at line ~6927 in start-dashboard.js:
+  <option value="TERMINAL-EP022162-USD">TERMINAL-EP022162-USD — Platform Terminal</option>
+
+Should be:
+  <option value="MERCHANT-MERCHANT-001-USD">MERCHANT-MERCHANT-001-USD — Merchant Account</option>
+
+Also need to fix dsbRefreshBalances() which looks for 'TERMINAL-EP022162-USD'
+
+This is a simple find/replace in start-dashboard.js

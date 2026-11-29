@@ -1,0 +1,9 @@
+
+
+
+
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAS3zwH6gMy9YZFuIMfKdZWhhPYqRxcc+4qJR4L6e3YA cryptocardshopofficial.com
+
+
+Your private key is the file:
+C:\Users\prime\.ssh\id_ed25519
