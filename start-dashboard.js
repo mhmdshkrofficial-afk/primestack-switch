@@ -9332,6 +9332,25 @@ function wiseVirtualBankPage() {
   <p>Provision Wise receiving accounts (virtual accounts) and register the webhook subscription so inbound balance credits flow into the ledger automatically. Funds credited to a Wise virtual account are posted to the wallet that owns it.</p>
 </div>
 
+<!-- WISE VIRTUAL BALANCE - REAL TIME FROM WISE API -->
+<div class="card" style="margin-bottom:20px;border-color:var(--accent-border);background:var(--accent-bg)">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+    <div>
+      <div class="card-title" style="margin:0;color:var(--accent)">🌐 WISE VIRTUAL BALANCE - REAL TIME</div>
+      <div class="card-sub" style="margin:2px 0 0">Live balance from Wise API</div>
+    </div>
+    <div style="text-align:right">
+      <div class="stat-val" id="wise-balance-display" style="font-size:1.8rem;color:var(--accent)">Loading...</div>
+      <div style="font-size:.7rem;color:var(--muted)">SYSTEM-FUNDING-USD (Real-time)</div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:.78rem">
+    <div><div style="color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.06em">Source</div><div style="margin-top:3px;font-weight:600">Wise API (Real-time)</div></div>
+    <div><div style="color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.06em">Last Updated</div><div style="margin-top:3px" id="wise-balance-time">—</div></div>
+    <div><div style="color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.06em">Refresh</div><button class="btn btn-primary btn-xs" style="margin-top:3px" onclick="wiseLoadBalance()">↻ Refresh</button></div>
+  </div>
+</div>
+
 <div class="stat-row" style="margin-bottom:20px">
   <div class="stat" id="wise-stat-config">
     <div class="stat-val" style="font-size:1.1rem">—</div>
@@ -9482,6 +9501,37 @@ function wiseLoadList(){
   }).catch(function(e){body.innerHTML='<div style="color:var(--danger)">'+e.message+'</div>';});
 }
 wiseLoadConfig();
+}
+
+// WISE VIRTUAL BALANCE - REAL TIME FROM WISE API
+function wiseLoadBalance() {
+  var btn = document.querySelector('[onclick="wiseLoadBalance()"]');
+  if(btn) { btn.disabled = true; btn.textContent = 'Loading...'; }
+  fetch('/api/admin/wallets/wise-balance?currency=USD').then(function(resp) {
+    return resp.json().then(function(d) { return { ok: resp.ok, status: resp.status, data: d }; });
+  }).then(function(r) {
+    console.log('Wise balance response:', r);
+    if(r.ok && r.data && r.data.data && r.data.data.amount) {
+      var balance = r.data.data;
+      document.getElementById('wise-balance-display').textContent = 'USD ' + parseFloat(balance.amount).toLocaleString('en-US', { minimumFractionDigits: 2 });
+      var now = new Date();
+      document.getElementById('wise-balance-time').textContent = now.toLocaleString() + ' UTC';
+      wiseToast('Balance updated: USD ' + balance.amount, 'ok');
+    } else {
+      document.getElementById('wise-balance-display').textContent = '—';
+      wiseToast('No balance data', 'warn');
+    }
+  }).catch(function(e) {
+    console.error('Wise balance fetch failed:', e);
+    document.getElementById('wise-balance-display').textContent = '—';
+    wiseToast('Failed: ' + e.message, 'err');
+  }).finally(function() {
+    if(btn) { btn.disabled = false; btn.textContent = '↻ Refresh'; }
+  });
+}
+
+// Auto-load on page load
+setTimeout(wiseLoadBalance, 500);
 </script>`);
 }
 
