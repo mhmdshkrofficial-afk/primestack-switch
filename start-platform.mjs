@@ -32,7 +32,10 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
 
 process.env.API_PORT = API_PORT;
 process.env.PRIMESTACK_API_URL = `http://127.0.0.1:${API_PORT}`;
-process.env.PORT = process.env.PORT || API_PORT;
+// The API must bind its own internal port. If it inherited PORT (which Render
+// injects, e.g. 10000) it would collide with the dashboard below, which binds
+// SINGLE_PORT — the port Render routes external traffic to.
+process.env.PORT = API_PORT;
 await import('./dist/server.js');
 console.log(`[platform] Fastify API starting on internal port ${API_PORT}`);
 
