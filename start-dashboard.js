@@ -6156,6 +6156,10 @@ function vsnToggleDestFields(type) {
   if (type === 'BANK_ACCOUNT') {
     bankFields.style.display  = 'block';
     otherFields.style.display = 'none';
+    // Reset bank fields placeholders
+    document.getElementById('vsn-p-bene-name').placeholder = 'Full legal name of recipient';
+    document.getElementById('vsn-p-dest-acct').placeholder = 'Account number or IBAN';
+    document.getElementById('vsn-p-swift').placeholder     = 'ICICINBBXXX';
   } else {
     bankFields.style.display  = 'none';
     otherFields.style.display = 'block';
@@ -6207,6 +6211,11 @@ function vsnPayout() {
   if (!amount)          { toast('Amount is required','err'); return; }
   if (!ref)             { toast('Reference is required','err'); return; }
   if (!destinationCode) { toast('Destination is required','err'); return; }
+  
+  if (destType === 'BANK_ACCOUNT') {
+    if (!beneficiaryName) { toast('Beneficiary name is required for bank transfers','err'); return; }
+    if (!swiftCode)       { toast('SWIFT/BIC code is required for bank transfers','err'); return; }
+  }
 
   if (!window.confirm('Execute vault payout of ' + currency + ' ' + parseFloat(amount).toLocaleString() + ' from ' + source + ' to ' + destinationCode + '?')) return;
 
