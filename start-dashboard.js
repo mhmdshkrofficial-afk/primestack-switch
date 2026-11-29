@@ -452,7 +452,8 @@ function initTabs(groupId, onActivate) {
     panels.forEach(function(panel) {
       var selected = panel.id === tab.dataset.t;
       panel.classList.toggle('active', selected);
-      panel.hidden = !selected;
+      // Use display style instead of hidden attribute
+      panel.style.display = selected ? '' : 'none';
     });
     if (typeof onActivate === 'function') onActivate(tab.dataset.t);
     if (focus) tab.focus();
@@ -6962,7 +6963,7 @@ function disbursePage() {
 </div>
 
 <!-- ── TAB 1: To Bank Account ── -->
-<div id="dsb-bank" class="tab-pane active" data-g="dsb">
+<div id="dsb-bank" class="tab-pane" data-g="dsb">
 <div class="grid-2" style="gap:16px;margin-top:16px;align-items:start">
   <div class="card">
     <div class="card-title" style="margin-bottom:4px">🏦 Disburse to Bank Account</div>
