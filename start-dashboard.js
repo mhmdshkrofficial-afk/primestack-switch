@@ -6921,7 +6921,7 @@ function disbursePage() {
       <div class="form-group">
         <label>Source Account *</label>
         <select id="dsb-b-source">
-          <option value="TERMINAL-EP022162-USD">TERMINAL-EP022162-USD — Platform Terminal</option>
+          <option value="MERCHANT-MERCHANT-001-USD">MERCHANT-MERCHANT-001-USD — Merchant Account</option>
           <option value="PLATFORM:RESERVE:USD">PLATFORM:RESERVE:USD — Main Reserve</option>
         </select>
       </div>
@@ -7062,7 +7062,7 @@ function disbursePage() {
       <div class="form-group">
         <label>Source Account *</label>
         <select id="dsb-w-source">
-          <option value="TERMINAL-EP022162-USD">TERMINAL-EP022162-USD — Platform Terminal</option>
+          <option value="MERCHANT-MERCHANT-001-USD">MERCHANT-MERCHANT-001-USD — Merchant Account</option>
           <option value="PLATFORM:RESERVE:USD">PLATFORM:RESERVE:USD — Main Reserve</option>
         </select>
       </div>
@@ -7143,7 +7143,7 @@ function disbursePage() {
     <div class="form-group">
       <label>Source Account *</label>
       <select id="dsb-m-source">
-        <option value="TERMINAL-EP022162-USD">TERMINAL-EP022162-USD — Platform Terminal</option>
+        <option value="MERCHANT-MERCHANT-001-USD">MERCHANT-MERCHANT-001-USD — Merchant Account</option>
         <option value="PLATFORM:RESERVE:USD">PLATFORM:RESERVE:USD — Main Reserve</option>
       </select>
     </div>
@@ -7217,7 +7217,7 @@ function dsbApplyBankPreset(key) {
 function dsbRefreshBalances() {
   api('GET', '/ledger/accounts').then(function(r) {
     var accounts = r.data.data || r.data || [];
-    var terminal = accounts.find(function(a) { return a.account_number === 'TERMINAL-EP022162-USD'; });
+    var terminal = accounts.find(function(a) { return a.account_number === 'MERCHANT-MERCHANT-001-USD'; });
     var reserve  = accounts.find(function(a) { return a.account_number === 'PLATFORM:RESERVE:USD'; });
     document.getElementById('dsb-bal-terminal').textContent =
       terminal ? 'USD ' + parseFloat(terminal.available_balance || terminal.balance).toLocaleString('en-US', {minimumFractionDigits:2}) : '—';
