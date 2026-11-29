@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { sendSuccess } from "../../shared/utils/response.js";
 import { getWiseBalance, isWiseProvisioningEnabled } from "./wise-virtual-account.js";
 import { ValidationError, ForbiddenError } from "../../core/errors.js";
-import "./../plugins/auth.js";
+import "../plugins/auth.js";
 
 /**
  * Get the current balance from Wise API.
