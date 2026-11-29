@@ -11,6 +11,7 @@ import { registerAdminBankConnectionRoutes } from "./bank-connections.routes.js"
 import { registerAdminBankAccountProfileRoutes } from "./bank-account-profiles.routes.js";
 import { registerAdminVirtualAccountRoutes } from "./virtual-account.routes.js";
 import { registerServerFundsRoutes } from "./server-funds.routes.js";
+import { registerWiseBalanceRoutes } from "../wallet/wise-balance.js";
 import { walletService } from "../wallet/wallet.module.js";
 
 /**
@@ -33,6 +34,8 @@ export function registerAdminModule(app: FastifyInstance): void {
   registerAdminBankAccountProfileRoutes(app, prisma);
   registerAdminVirtualAccountRoutes(app, prisma, walletService);
   registerServerFundsRoutes(app);
+  registerWiseBalanceRoutes(app);
+  
   logger.info("Admin module registered");
 }
 

@@ -6474,6 +6474,28 @@ function vaultBankPage() {
     </div>
   </div>
 
+  <!-- Wise Virtual Account Balance -->
+  <div class="card" style="margin-bottom:12px;border-color:var(--accent-border);background:var(--accent-bg)">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div>
+        <div class="card-title" style="margin:0;color:var(--accent)">🌐 WISE VIRTUAL BANK — USD</div>
+        <div class="card-sub" style="margin:2px 0 0">Wise Virtual Account (Real-time Balance)</div>
+      </div>
+      <div style="text-align:right">
+        <div class="stat-val" id="vb-bal-wise" style="font-size:1.4rem;color:var(--accent)">…</div>
+        <div style="font-size:.7rem;color:var(--muted)">SYSTEM-FUNDING-USD (Wise API)</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:.78rem">
+      <div><div style="color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.06em">Currency</div><div style="margin-top:3px;font-weight:600">USD</div></div>
+      <div><div style="color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.06em">Source</div><div style="margin-top:3px;font-weight:600">Wise API (Real-time)</div></div>
+      <div><div style="color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.06em">Last Sync</div><div style="margin-top:3px" id="vb-wise-sync">—</div></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn btn-primary btn-sm" onclick="vbRefresh()">↻ Refresh Balance</button>
+    </div>
+  </div>
+
 </div>
 </div>
 
@@ -6712,13 +6734,27 @@ function vbRefresh() {
     document.getElementById('vb-bal-eur').textContent      = 'EUR ' + bal('VAULT:LOUIS-CALTEN:EUR');
     document.getElementById('vb-bal-sgd').textContent      = 'SGD ' + bal('VAULT:LOUIS-CALTEN:SGD');
     document.getElementById('vb-bal-inr').textContent      = 'INR ' + bal('VAULT:LOUIS-CALTEN:INR');
-    document.getElementById('vb-bal-terminal').textContent = 'USD ' + bal('TERMINAL-EP022162-USD');
+    document.getElementById('vb-bal-terminal').textContent = 'USD ' + bal('MERCHANT-MERCHANT-001-USD');
 
     document.getElementById('vb-total-usd').textContent = 'USD ' + bal('VAULT:LOUIS-CALTEN:USD');
     document.getElementById('vb-total-eur').textContent = 'EUR ' + bal('VAULT:LOUIS-CALTEN:EUR');
     document.getElementById('vb-total-gbp').textContent = 'GBP ' + bal('VAULT:LOUIS-CALTEN:GBP');
     document.getElementById('vb-total-sgd').textContent = 'SGD ' + bal('VAULT:LOUIS-CALTEN:SGD');
     document.getElementById('vb-total-inr').textContent = 'INR ' + bal('VAULT:LOUIS-CALTEN:INR');
+    
+    // Also fetch Wise balance
+    api('GET', '/admin/wallets/wise-balance?currency=USD').then(function(r) {
+      var balance = r.data;
+      if (balance && balance.amount) {
+        document.getElementById('vb-bal-wise').textContent = 'USD ' + parseFloat(balance.amount).toLocaleString('en-US', { minimumFractionDigits: 2 });
+      }
+    }).catch(function() {
+      document.getElementById('vb-bal-wise').textContent = '—';
+    });
+    
+    // Update sync timestamp
+    var now = new Date();
+    document.getElementById('vb-wise-sync').textContent = now.toLocaleString() + ' UTC';
   });
 }
 
