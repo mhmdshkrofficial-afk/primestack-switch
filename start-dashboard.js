@@ -6755,7 +6755,7 @@ function vbRefresh() {
     // Also fetch Wise balance
     api('GET', '/admin/wallets/wise-balance?currency=USD').then(function(r) {
       console.log('Wise balance response:', r);
-      var balance = r.data;
+      var balance = r.data && r.data.data;
       if (balance && balance.amount) {
         document.getElementById('vb-bal-wise').textContent = 'USD ' + parseFloat(balance.amount).toLocaleString('en-US', { minimumFractionDigits: 2 });
       } else {
