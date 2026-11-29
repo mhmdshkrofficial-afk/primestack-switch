@@ -2,6 +2,7 @@ import { FastifyInstance } from "fastify";
 import { prisma } from "../../core/database.js";
 import { WalletService, type WalletTransferInput } from "./wallet.service.js";
 import { registerWalletRoutes } from "./wallet.routes.js";
+import { registerWisePayoutRoutes } from "./wise-payout.js";
 import { ledgerService } from "../ledger/ledger.module.js";
 import { ForbiddenError } from "../../core/errors.js";
 import { logger } from "../../core/logger.js";
@@ -35,6 +36,7 @@ export function registerWalletModule(
       }
     });
     registerWalletRoutes(adminApp, walletService);
+    registerWisePayoutRoutes(adminApp);
   }, { prefix: "/admin" });
   logger.info("Wallet module registered");
 }
