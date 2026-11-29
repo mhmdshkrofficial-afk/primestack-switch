@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PrimeStack — Inbound Funds Webhook Handout</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',Arial,sans-serif;color:#1a2332;background:#fff;font-size:13px}
+.page{width:794px;margin:0 auto;padding:60px 64px}
+.header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #003B70;padding-bottom:24px;margin-bottom:32px}
+.logo{font-size:20px;font-weight:800;color:#003B70;letter-spacing:-.03em}
+.logo span{color:#E2B93B}
+.doc-meta{text-align:right;font-size:11px;color:#64748b;line-height:1.9}
+.doc-title{font-size:24px;font-weight:800;color:#003B70;margin-bottom:4px;letter-spacing:-.03em}
+.doc-sub{font-size:13px;color:#64748b;margin-bottom:28px}
+.section{margin-bottom:26px}
+.section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#003B70;border-left:3px solid #E2B93B;padding-left:10px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px}
+th{background:#003B70;color:#fff;padding:9px 14px;text-align:left;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+td{padding:9px 14px;border-bottom:1px solid #E5E7EB;vertical-align:top;font-family:'JetBrains Mono',monospace;font-size:11px}
+td.label{font-family:'Inter',Arial,sans-serif;font-weight:600;color:#003B70;width:34%;font-size:12px}
+tr:nth-child(even) td{background:#F8FAFC}
+.code-block{background:#0f1f35;border-radius:8px;padding:16px 20px;margin-bottom:14px;color:#e2e8f0;font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.9;overflow-wrap:break-word;word-break:break-all;white-space:pre-wrap}
+.code-block .key{color:#93c5fd}
+.code-block .val{color:#86efac}
+.code-block .cmt{color:#64748b;font-size:10px}
+.code-block .cmd{color:#fbbf24}
+.code-block .hdr{color:#c4b5fd}
+.divider{border:none;border-top:1px solid #E5E7EB;margin:22px 0}
+.footer{border-top:1px solid #D9E1E8;margin-top:40px;padding-top:14px;display:flex;justify-content:space-between;font-size:10px;color:#94A3B8}
+.alert{border-radius:7px;padding:11px 14px;font-size:12px;line-height:1.6;margin-bottom:14px;display:flex;gap:9px}
+.alert-info{background:#EFF6FF;border:1px solid #BFDBFE;color:#1e40af}
+.alert-warn{background:#FFFBEB;border:1px solid #FDE68A;color:#92400e}
+.alert-success{background:#F0FDF4;border:1px solid #BBF7D0;color:#166534}
+code{background:#F1F5F9;border:1px solid #E2E8F0;border-radius:4px;padding:1px 6px;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#003B70}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase}
+.badge-green{background:#F0FDF4;color:#166534;border:1px solid #BBF7D0}
+.badge-blue{background:#EFF6FF;color:#1d4ed8;border:1px solid #BFDBFE}
+.badge-amber{background:#FFFBEB;color:#92400e;border:1px solid #FDE68A}
+.step{display:flex;gap:12px;margin-bottom:14px;align-items:flex-start}
+.step-num{flex-shrink:0;width:24px;height:24px;background:#003B70;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.step-body{flex:1}
+.step-title{font-weight:700;font-size:12.5px;margin-bottom:2px}
+.step-desc{color:#64748b;font-size:11.5px;line-height:1.6}
+@media print{body{background:#fff}.page{padding:24px 32px;width:auto}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="header">
+  <div>
+    <div class="logo">Prime<span>Stack</span></div>
+    <div style="font-size:10px;color:#94a3b8;margin-top:3px">Global Server Network · Inbound Settlement</div>
+  </div>
+  <div class="doc-meta">
+    Document: Inbound Funds Webhook<br>
+    Version: 1.0<br>
+    Prepared for: BODENNET GMBH<br>
+    Date: November 2026<br>
+    Classification: Confidential
+  </div>
+</div>
+
+<div class="doc-title">Inbound Funds Webhook — Integration Handout</div>
+<div class="doc-sub">How to credit funds to the PrimeStack receiving terminal shown below using the signed inbound webhook.</div>
+
+<div class="alert alert-success">
+  <span>&#9989;</span>
+  <div><strong>Endpoint live.</strong> Send each payment as a signed <code>POST</code> to the endpoint in Section 02. Credits are recorded atomically and are idempotent per <code>eventId</code>, so a retry never double-credits.</div>
+</div>
+
+<div class="section">
+  <div class="section-title">01 — Receiving Account</div>
+  <table>
+    <thead><tr><th>Field</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td class="label">Platform API host</td><td>https://primestack-switch.onrender.com</td></tr>
+      <tr><td class="label">Terminal ID (destination)</td><td>100000000036000</td></tr>
+      <tr><td class="label">Merchant ID</td><td>493837949996</td></tr>
+      <tr><td class="label">Settlement currency</td><td>USD</td></tr>
+      <tr><td class="label">Ledger account credited</td><td>TERMINAL-100000000036000-USD</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="section">
+  <div class="section-title">02 — Endpoint and Headers</div>
+  <div class="code-block"><span class="cmd">POST</span> https://primestack-switch.onrender.com/webhooks/inbound
+<span class="hdr">Content-Type</span>: application/json
+<span class="hdr">x-primestack-timestamp</span>: <span class="val">&lt;13-digit Unix time in milliseconds&gt;</span>
+<span class="hdr">x-primestack-signature</span>: <span class="val">&lt;HMAC-SHA256 hex, see Section 04&gt;</span></div>
+  <table>
+    <thead><tr><th>Header</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td class="label">x-primestack-timestamp</td><td>Required. Exactly 13 digits (Unix milliseconds). Must be within 5 minutes of the server clock.</td></tr>
+      <tr><td class="label">x-primestack-signature</td><td>Required. 64-character lowercase hex HMAC-SHA256 (Section 04).</td></tr>
+      <tr><td class="label">Content-Type</td><td>application/json</td></tr>
+    </tbody>
+  </table>
+  <div class="alert alert-info"><span>&#128274;</span><div>The shared signing secret is <strong>not</strong> included in this document. It is delivered separately over a secure channel. Never send it by email or chat.</div></div>
+</div>
+
+<div class="section">
+  <div class="section-title">03 — Request Body</div>
+  <div class="code-block">{
+  <span class="key">"eventId"</span>: <span class="val">"bodennet-2026-11-26-0001"</span>,
+  <span class="key">"amount"</span>: <span class="val">"250.00"</span>,
+  <span class="key">"currency"</span>: <span class="val">"USD"</span>,
+  <span class="key">"target"</span>: { <span class="key">"type"</span>: <span class="val">"TERMINAL"</span>, <span class="key">"id"</span>: <span class="val">"100000000036000"</span> },
+  <span class="key">"payerName"</span>: <span class="val">"BODENNET GMBH"</span>,
+  <span class="key">"payerReference"</span>: <span class="val">"INV-1042"</span>
+}</div>
+  <table>
+    <thead><tr><th>Field</th><th>Type / Rule</th></tr></thead>
+    <tbody>
+      <tr><td class="label">eventId</td><td>Required. 8–128 characters. <strong>Unique per payment</strong> — this is the idempotency key.</td></tr>
+      <tr><td class="label">amount</td><td>Required. Positive, no more than 4 decimal places. Maximum 10000000.</td></tr>
+      <tr><td class="label">currency</td><td>Required. 3 letters (ISO 4217). Use USD for this terminal.</td></tr>
+      <tr><td class="label">target</td><td>Required. Object with <code>type</code> (<code>TERMINAL</code>) and <code>id</code> (<code>100000000036000</code>).</td></tr>
+      <tr><td class="label">payerName</td><td>Optional. Max 255 characters.</td></tr>
+      <tr><td class="label">payerAccount</td><td>Optional. Max 128 characters.</td></tr>
+      <tr><td class="label">payerReference</td><td>Optional. Max 128 characters. Reconcile this against your remittance.</td></tr>
+      <tr><td class="label">receivedAt</td><td>Optional. ISO-8601 date-time of the value date.</td></tr>
+    </tbody>
+  </table>
+  <div class="alert alert-warn"><span>&#9888;</span><div><strong>No extra fields.</strong> The schema is strict: any additional property is rejected with <code>400</code>. Send the body as <strong>compact JSON</strong> (no pretty-printing) and keep the key order exactly as signed.</div></div>
+</div>
+
+<div class="section">
+  <div class="section-title">04 — Signing the Request</div>
+  <div class="step"><div class="step-num">1</div><div class="step-body"><div class="step-title">Build the body text</div><div class="step-desc">Serialize the payload to compact JSON. This exact byte string is both the request body and the signed message.</div></div></div>
+  <div class="step"><div class="step-num">2</div><div class="step-body"><div class="step-title">Compute the signature</div><div class="step-desc"><code>HMAC-SHA256(secret, timestamp + bodyText)</code> → lowercase hex. The timestamp is the same 13-digit value sent in the header, prepended directly to the body with no separator.</div></div></div>
+  <div class="step"><div class="step-num">3</div><div class="step-body"><div class="step-title">Send</div><div class="step-desc">Transmit the body unchanged. The server verifies the signature over the JSON it parses, so reordered keys, added whitespace, or re-serialized numbers will fail verification.</div></div></div>
+  <div class="code-block"><span class="cmt"># Python reference implementation</span>
+<span class="cmd">import</span> hmac, hashlib, json, time
+
+secret = <span class="val">b"&lt;shared inbound secret&gt;"</span>
+
+payload = {
+    <span class="key">"eventId"</span>: <span class="val">"bodennet-2026-11-26-0001"</span>,
+    <span class="key">"amount"</span>: <span class="val">"250.00"</span>,
+    <span class="key">"currency"</span>: <span class="val">"USD"</span>,
+    <span class="key">"target"</span>: {<span class="key">"type"</span>: <span class="val">"TERMINAL"</span>, <span class="key">"id"</span>: <span class="val">"100000000036000"</span>},
+    <span class="key">"payerName"</span>: <span class="val">"BODENNET GMBH"</span>,
+    <span class="key">"payerReference"</span>: <span class="val">"INV-1042"</span>,
+}
+
+body = json.dumps(payload, separators=(<span class="val">","</span>, <span class="val">":"</span>))
+timestamp = str(int(time.time() * 1000))
+signature = hmac.new(secret, (timestamp + body).encode(), hashlib.sha256).hexdigest()</div>
+</div>
+
+<div class="section">
+  <div class="section-title">05 — Responses</div>
+  <table>
+    <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td class="label">201 Created</td><td>Funds credited. Response <code>data.duplicate</code> is <code>false</code>.</td></tr>
+      <tr><td class="label">200 OK</td><td>Replay of a known <code>eventId</code>. Response <code>data.duplicate</code> is <code>true</code>; the original receipt is returned and nothing is credited twice.</td></tr>
+      <tr><td class="label">400 Bad Request</td><td>Payload failed validation (bad amount, missing field, unexpected field, unknown terminal).</td></tr>
+      <tr><td class="label">401 Unauthorized</td><td>Missing or malformed signature, signature mismatch, or timestamp outside the drift window.</td></tr>
+      <tr><td class="label">429 Too Many Requests</td><td>Rate limit exceeded (120 requests per minute).</td></tr>
+    </tbody>
+  </table>
+  <div class="code-block"><span class="cmt">// 201 / 200</span>
+{
+  <span class="key">"success"</span>: <span class="val">true</span>,
+  <span class="key">"data"</span>: {
+    <span class="key">"eventId"</span>: <span class="val">"bodennet-2026-11-26-0001"</span>,
+    <span class="key">"targetType"</span>: <span class="val">"TERMINAL"</span>,
+    <span class="key">"targetId"</span>: <span class="val">"100000000036000"</span>,
+    <span class="key">"accountCode"</span>: <span class="val">"TERMINAL-100000000036000-USD"</span>,
+    <span class="key">"amount"</span>: <span class="val">"250.0000"</span>,
+    <span class="key">"currency"</span>: <span class="val">"USD"</span>,
+    <span class="key">"balance"</span>: <span class="val">"&lt;new account balance&gt;"</span>,
+    <span class="key">"journalEntryRef"</span>: <span class="val">"INB-&lt;32-hex reference&gt;"</span>,
+    <span class="key">"duplicate"</span>: <span class="val">false</span>
+  }
+}</div>
+  <div class="alert alert-info"><span>&#128203;</span><div>Store <code>journalEntryRef</code>, <code>accountCode</code>, <code>amount</code>, and <code>currency</code> from every response. <code>journalEntryRef</code> is the PrimeStack ledger reference for reconciliation.</div></div>
+</div>
+
+<div class="section">
+  <div class="section-title">06 — Rules and Limits</div>
+  <table>
+    <thead><tr><th>Rule</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td class="label">Timestamp drift window</td><td>± 5 minutes</td></tr>
+      <tr><td class="label">Maximum amount per request</td><td>10000000</td></tr>
+      <tr><td class="label">Amount precision</td><td>Up to 4 decimal places</td></tr>
+      <tr><td class="label">Rate limit</td><td>120 requests per minute</td></tr>
+      <tr><td class="label">Idempotency</td><td>Per <code>eventId</code> — reuse the same value only when retrying the identical payment</td></tr>
+      <tr><td class="label">Transport</td><td>HTTPS only</td></tr>
+    </tbody>
+  </table>
+  <div class="alert alert-warn"><span>&#9888;</span><div><strong>Record, not transfer.</strong> This endpoint books funds that have already reached us. A success response confirms the ledger credit — reconcile it against your own bank statement. It does not pull money from a bank or provider.</div></div>
+</div>
+
+<div class="section">
+  <div class="section-title">07 — Go-Live Checklist</div>
+  <div class="step"><div class="step-num">1</div><div class="step-body"><div class="step-title">Receive the secret</div><div class="step-desc">Obtain the shared inbound signing secret over a secure channel and store it server-side only.</div></div></div>
+  <div class="step"><div class="step-num">2</div><div class="step-body"><div class="step-title">Confirm the destination</div><div class="step-desc">Confirm terminal <code>100000000036000</code>, merchant <code>493837949996</code>, and currency <code>USD</code> with your PrimeStack contact.</div></div></div>
+  <div class="step"><div class="step-num">3</div><div class="step-body"><div class="step-title">Send one test credit</div><div class="step-desc">Send a small signed request with a unique <code>eventId</code> and verify a <code>201</code> with <code>duplicate: false</code>. Confirm the returned <code>journalEntryRef</code> matches your reconciliation records.</div></div></div>
+  <div class="step"><div class="step-num">4</div><div class="step-body"><div class="step-title">Verify idempotency</div><div class="step-desc">Re-send the same request and confirm a <code>200</code> with <code>duplicate: true</code> and no second credit.</div></div></div>
+  <div class="step"><div class="step-num">5</div><div class="step-body"><div class="step-title">Agree a technical contact</div><div class="step-desc">Exchange on-call contacts for failed-delivery and reconciliation queries before volume goes live.</div></div></div>
+</div>
+
+<div class="footer">
+  <div>PrimeStack Global Server Network · Inbound Funds Webhook v1.0</div>
+  <div>Confidential — for the named recipient only</div>
+</div>
+
+</div>
+</body>
+</html>
