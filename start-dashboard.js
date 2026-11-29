@@ -7266,7 +7266,9 @@ function dsbApplyBankPreset(key) {
 
 // ── Balance loader ───────────────────────────────
 function dsbRefreshBalances() {
+  console.log('dsbRefreshBalances called');
   api('GET', '/ledger/accounts').then(function(r) {
+    console.log('Accounts response:', r);
     var accounts = r.data.data || r.data || [];
     var terminal = accounts.find(function(a) { return a.account_number === 'MERCHANT-MERCHANT-001-USD'; });
     var reserve  = accounts.find(function(a) { return a.account_number === 'PLATFORM:RESERVE:USD'; });
@@ -7274,7 +7276,8 @@ function dsbRefreshBalances() {
       terminal ? 'USD ' + parseFloat(terminal.available_balance || terminal.balance).toLocaleString('en-US', {minimumFractionDigits:2}) : '—';
     document.getElementById('dsb-bal-reserve').textContent =
       reserve  ? 'USD ' + parseFloat(reserve.available_balance  || reserve.balance).toLocaleString('en-US',  {minimumFractionDigits:2}) : '—';
-  }).catch(function() {
+  }).catch(function(err) {
+    console.error('dsbRefreshBalances error:', err);
     document.getElementById('dsb-bal-terminal').textContent = 'Error';
   });
 
@@ -7286,7 +7289,8 @@ function dsbRefreshBalances() {
     }, 0);
     document.getElementById('dsb-total-disbursed').textContent =
       'USD ' + total.toLocaleString('en-US', {minimumFractionDigits:2});
-  }).catch(function() {
+  }).catch(function(err) {
+    console.error('dsbRefreshBalances total error:', err);
     document.getElementById('dsb-total-disbursed').textContent = '—';
   });
 }
@@ -7494,6 +7498,7 @@ function switchTab(group, tabId) {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
+  console.log('Disburse page loaded');
   initTabs('dsb');
   dsbRefreshBalances();
   dsbLoadWallets();
