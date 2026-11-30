@@ -2,7 +2,6 @@ import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { sendSuccess } from "../../shared/utils/response.js";
 import { executeWisePayout } from "./wise-outbound.js";
 import { ValidationError } from "../../core/errors.js";
-import "../plugins/auth.js";
 
 /**
  * Execute a Wise payout from the platform's Wise balance to an external bank.
