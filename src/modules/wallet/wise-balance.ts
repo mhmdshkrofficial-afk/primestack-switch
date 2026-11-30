@@ -1,8 +1,8 @@
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { sendSuccess } from "../../shared/utils/response.js";
-import { getWiseBalance, isWiseProvisioningEnabled } from "./wise-virtual-account.js";
+import { getWiseBalance } from "./wise-virtual-account.js";
 import { prisma } from "../../core/database.js";
-import { ValidationError, ForbiddenError } from "../../core/errors.js";
+import { ValidationError } from "../../core/errors.js";
 import { Decimal } from "../../core/decimal.js";
 import "../plugins/auth.js";
 

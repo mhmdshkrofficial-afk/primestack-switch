@@ -1,8 +1,8 @@
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { sendSuccess } from "../../shared/utils/response.js";
 import { executeWisePayout } from "./wise-outbound.js";
-import { prisma } from "../../core/database.js";
-import { ValidationError, ForbiddenError } from "../../core/errors.js";
+
+import { ValidationError } from "../../core/errors.js";
 import "../plugins/auth.js";
 
 /**
