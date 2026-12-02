@@ -160,6 +160,13 @@ export class VaultServerService {
     return this.requireConnector(id);
   }
 
+  async setAutoFund(id: string, enabled: boolean): Promise<void> {
+    await this.prisma.$executeRaw`
+      UPDATE "VaultConnector" SET "autoFundEnabled" = ${enabled}, "updatedAt" = NOW() WHERE id = ${id}
+    `;
+    logger.info({ id, enabled }, "Vault auto-fund toggled");
+  }
+
   async updateConnector(id: string, input: UpdateVaultConnectorInput): Promise<VaultConnectorRow> {
     await this.requireConnector(id);
 

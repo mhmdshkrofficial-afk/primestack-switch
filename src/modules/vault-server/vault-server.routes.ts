@@ -4,6 +4,7 @@ import { ForbiddenError, ValidationError } from "../../core/errors.js";
 import { sendCreated, sendSuccess, parsePagination } from "../../shared/utils/response.js";
 import { logger } from "../../core/logger.js";
 import { VaultServerService } from "./vault-server.service.js";
+import { vaultServerDashboardHtml } from "./vault-server.dashboard.js";
 import {
   createVaultConnectorSchema,
   updateVaultConnectorSchema,
@@ -37,6 +38,11 @@ export function registerVaultServerRoutes(
   app: FastifyInstance,
   service: VaultServerService,
 ): void {
+
+  // ── Platform UI Page ─────────────────────────────────────────────
+  app.get("/platform/vault-server", async (_req: FastifyRequest, reply: FastifyReply) => {
+    return reply.type("text/html").send(vaultServerDashboardHtml);
+  });
 
   // ── Public receive endpoint ──────────────────────────────────────
   // External systems (banks, payment processors, other private servers)
@@ -207,6 +213,27 @@ export function registerVaultServerRoutes(
         page,
         pageSize,
       });
+      return sendSuccess(reply, result);
+    });
+
+    // Enable auto-fund
+    adminApp.post("/admin/vault/connectors/:id/enable-auto-fund", async (req, reply) => {
+      const { id } = req.params as { id: string };
+      await service.setAutoFund(id, true);
+      return sendSuccess(reply, await service.getConnector(id));
+    });
+
+    // Disable auto-fund
+    adminApp.post("/admin/vault/connectors/:id/disable-auto-fund", async (req, reply) => {
+      const { id } = req.params as { id: string };
+      await service.setAutoFund(id, false);
+      return sendSuccess(reply, await service.getConnector(id));
+    });
+
+    // Trigger auto-fund manually
+    adminApp.post("/admin/vault/connectors/:id/auto-fund", async (req, reply) => {
+      const { id } = req.params as { id: string };
+      const result = await service.autoFundFromBank(id);
       return sendSuccess(reply, result);
     });
 
