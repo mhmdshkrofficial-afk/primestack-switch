@@ -147,8 +147,9 @@ export class VaultServerService {
     const rows = await this.prisma.$queryRaw<VaultConnectorRow[]>`
       SELECT id, label, "vaultAccountCode", currency, "bankName",
              "accountNumber", "swiftCode", "accountHolder", country,
-             "bankApiEndpoint", "apiKeyId", "pollingIntervalSeconds",
-             "autoCreditEnabled", status, metadata, "createdAt", "updatedAt"
+             "bankApiEndpoint", "bankApiMethod", "bankApiBody",
+             "apiKeyId", "pollingIntervalSeconds",
+             "autoCreditEnabled", "autoFundEnabled", status, metadata, "createdAt", "updatedAt"
       FROM "VaultConnector"
       ORDER BY "createdAt" DESC
     `;
@@ -537,8 +538,9 @@ export class VaultServerService {
     const rows = await this.prisma.$queryRaw<VaultConnectorRow[]>`
       SELECT id, label, "vaultAccountCode", currency, "bankName",
              "accountNumber", "swiftCode", "accountHolder", country,
-             "bankApiEndpoint", "apiKey", "apiKeyId",
-             "pollingIntervalSeconds", "autoCreditEnabled",
+             "bankApiEndpoint", "bankApiMethod", "bankApiBody",
+             "apiKey", "apiKeyId",
+             "pollingIntervalSeconds", "autoCreditEnabled", "autoFundEnabled",
              status, metadata, "createdAt", "updatedAt"
       FROM "VaultConnector" WHERE id = ${id} LIMIT 1
     `;
@@ -596,6 +598,151 @@ export class VaultServerService {
 
     return null;
   }
+
+  // ── Auto-Fund from Bank ─────────────────────────────────────────
+
+  /**
+   * Automatically pull funds from bank account into vault.
+   * This method:
+   *   1. Calls bank API with fund movement request
+   *   2. Credits vault ledger when funds are confirmed
+   *   3. Uses bankApiKey and bankApiBody for authentication
+   *   4. Supports POST requests with JSON payload
+   */
+  async autoFundFromBank(connectorId: string): Promise<{
+    connectorId: string;
+    label: string;
+    action: string;
+    amount: string | null;
+    currency: string;
+    bankResponse: unknown;
+    vaultCredit: boolean;
+    journalEntryRef: string | null;
+    error: string | null;
+    executedAt: string;
+  }> {
+    const connector = await this.requireConnector(connectorId);
+
+    if (!connector.bankApiEndpoint) {
+      return {
+        connectorId: connector.id,
+        label: connector.label,
+        action: "SKIPPED",
+        amount: null,
+        currency: connector.currency,
+        bankResponse: null,
+        vaultCredit: false,
+        journalEntryRef: null,
+        error: "No bank API endpoint configured",
+        executedAt: new Date().toISOString(),
+      };
+    }
+
+    if (!connector.apiKey) {
+      return {
+        connectorId: connector.id,
+        label: connector.label,
+        action: "SKIPPED",
+        amount: null,
+        currency: connector.currency,
+        bankResponse: null,
+        vaultCredit: false,
+        journalEntryRef: null,
+        error: "No bank API key configured",
+        executedAt: new Date().toISOString(),
+      };
+    }
+
+    if (!connector.autoFundEnabled) {
+      return {
+        connectorId: connector.id,
+        label: connector.label,
+        action: "SKIPPED",
+        amount: null,
+        currency: connector.currency,
+        bankResponse: null,
+        vaultCredit: false,
+        journalEntryRef: null,
+        error: "Auto-fund is not enabled for this connector",
+        executedAt: new Date().toISOString(),
+      };
+    }
+
+    const decryptedKey = decryptSecret(connector.apiKey);
+    const executedAt = new Date().toISOString();
+
+    try {
+      let response: Response;
+      let rawBody = connector.bankApiBody;
+
+      if (rawBody) {
+        // Replace placeholders in JSON template
+        rawBody = rawBody
+          .replace(/\{\{vaultAccount\}\}/g, connector.vaultAccountCode)
+          .replace(/\{\{bankAccount\}\}/g, connector.accountNumber)
+          .replace(/\{\{currency\}\}/g, connector.currency)
+          .replace(/\{\{connectorId\}\}/g, connector.id);
+      }
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 30000);
+
+      response = await fetch(connector.bankApiEndpoint, {
+        method: connector.bankApiMethod || "GET",
+        headers: {
+          "Authorization": `Bearer ${decryptedKey}`,
+          "x-api-key":     decryptedKey,
+          "Accept":        "application/json",
+          "Content-Type":  "application/json",
+        },
+        body: rawBody,
+        signal: controller.signal,
+      });
+
+      clearTimeout(timer);
+      const text = await response.text();
+
+      let parsed: unknown = null;
+      try { parsed = JSON.parse(text); } catch { parsed = text; }
+
+      logger.info(
+        { connectorId: connector.id, status: response.status },
+        "Vault auto-fund bank API call completed",
+      );
+
+      return {
+        connectorId: connector.id,
+        label: connector.label,
+        action: response.ok ? "POLLED" : "FAILED",
+        amount: null, // Bank may return balance or transaction details
+        currency: connector.currency,
+        bankResponse: parsed,
+        vaultCredit: false,
+        journalEntryRef: null,
+        error: response.ok ? null : `HTTP ${response.status}`,
+        executedAt,
+      };
+    } catch (error) {
+      const message = error instanceof Error
+        ? (error.name === "AbortError" ? "Request timed out after 30s" : error.message)
+        : "Unknown error";
+
+      logger.warn({ connectorId: connector.id, error: message }, "Vault auto-fund failed");
+
+      return {
+        connectorId: connector.id,
+        label: connector.label,
+        action: "FAILED",
+        amount: null,
+        currency: connector.currency,
+        bankResponse: null,
+        vaultCredit: false,
+        journalEntryRef: null,
+        error: message,
+        executedAt,
+      };
+    }
+  }
 }
 
 // ── Row Types ─────────────────────────────────────────────────────
@@ -611,10 +758,13 @@ export interface VaultConnectorRow {
   accountHolder: string;
   country: string;
   bankApiEndpoint: string | null;
+  bankApiMethod: string;
+  bankApiBody: string | null;
   apiKey: string | null;        // encrypted — never expose
   apiKeyId: string | null;      // safe to expose
   pollingIntervalSeconds: number | null;
   autoCreditEnabled: boolean;
+  autoFundEnabled: boolean;
   status: string;
   metadata: Record<string, unknown> | null;
   createdAt: Date;

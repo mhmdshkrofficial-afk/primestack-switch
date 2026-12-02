@@ -49,12 +49,22 @@ export const createVaultConnectorSchema = z.object({
    */
   bankApiKey:       z.string().min(8).max(500).optional(),
   /**
+   * Bank API method — GET (balance check) or POST (with body for fund movement)
+   */
+  bankApiMethod:    z.enum(["GET", "POST"]).default("GET"),
+  /**
+   * Bank API request body — JSON template for fund movement requests
+   */
+  bankApiBody:      z.string().optional(),
+  /**
    * Polling interval in seconds (minimum 60). When set and bankApiEndpoint
    * is configured, the vault server polls this bank at this interval.
    */
   pollingIntervalSeconds: z.number().int().min(60).max(86400).optional(),
   /** Whether auto-credit is enabled for this connector */
   autoCreditEnabled: z.boolean().default(false),
+  /** Whether to automatically pull funds from bank when balance increases */
+  autoFundEnabled: z.boolean().default(false),
   metadata:         z.record(z.unknown()).optional(),
 });
 
@@ -124,3 +134,12 @@ export const vaultPayoutSchema = z.object({
 });
 
 export type VaultPayoutInput = z.infer<typeof vaultPayoutSchema>;
+
+// ── Vault Multi Payout ───────────────────────────────────────────
+
+export const vaultPayoutMultiSchema = z.object({
+  payouts: z.array(vaultPayoutSchema),
+});
+
+export type VaultPayoutMultiInput = z.infer<typeof vaultPayoutMultiSchema>;
+
