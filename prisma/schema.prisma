@@ -2537,20 +2537,86 @@ model VaultConnector {
   swiftCode              String?
   accountHolder          String
   country                String   @default("US")
-  /// Bank API endpoint for balance polling
+  /// Bank API endpoint for balance polling or fund movement
   bankApiEndpoint        String?
+  /// HTTP method for bank API calls
+  bankApiMethod          String   @default("GET")
+  /// JSON body template for fund movement requests
+  bankApiBody            String?
   /// AES-256-GCM encrypted bank API key
   apiKey                 String?
   /// Safe-to-expose key identifier
   apiKeyId               String?
   pollingIntervalSeconds Int?
   autoCreditEnabled      Boolean  @default(false)
+  /// Auto-pull funds from bank into vault when enabled
+  autoFundEnabled        Boolean  @default(false)
   status                 String   @default("ACTIVE")
   metadata               Json?
   createdAt              DateTime @default(now())
   updatedAt              DateTime @updatedAt
 
+  fundStores   VaultFundStore[]
+  beneficiaries VaultPayoutBeneficiary[]
+
   @@index([vaultAccountCode])
   @@index([status])
+}
+
+/// Tracks each batch of funds received from a bank and held in the vault
+model VaultFundStore {
+  id               String   @id @default(uuid())
+  connectorId      String
+  connector        VaultConnector @relation(fields: [connectorId], references: [id])
+  /// The vault ledger account holding these funds
+  vaultAccountCode String
+  currency         String   @default("USD")
+  /// Original amount received from the bank
+  originalAmount   Decimal  @db.Decimal(20, 4)
+  /// Current unallocated balance remaining in this store
+  remainingBalance Decimal  @db.Decimal(20, 4)
+  /// Source bank reference (wire ref, event ID, etc.)
+  bankReference    String?
+  senderName       String?
+  senderBank       String?
+  /// Journal entry reference that credited this store
+  journalEntryRef  String?
+  status           String   @default("ACTIVE") // ACTIVE | DEPLETED | LOCKED
+  metadata         Json?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([connectorId])
+  @@index([vaultAccountCode])
+  @@index([status])
+  @@index([currency])
+}
+
+/// Saved payout destinations attached to a vault connector
+model VaultPayoutBeneficiary {
+  id              String   @id @default(uuid())
+  connectorId     String
+  connector       VaultConnector @relation(fields: [connectorId], references: [id])
+  /// Human label for this destination
+  label           String
+  /// BANK_ACCOUNT | VAULT_ACCOUNT | S2S_SERVER | TERMINAL | WALLET
+  destinationType String
+  /// Account code, IBAN, wallet address, etc.
+  destinationCode String
+  currency        String   @default("USD")
+  beneficiaryName String?
+  swiftCode       String?
+  /// Optional default amount for recurring payouts
+  defaultAmount   Decimal? @db.Decimal(20, 4)
+  /// Optional percentage split (0–100) for proportional fan-out
+  splitPercent    Decimal? @db.Decimal(5, 2)
+  isActive        Boolean  @default(true)
+  metadata        Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([connectorId])
+  @@index([destinationType])
+  @@index([isActive])
 }
 
