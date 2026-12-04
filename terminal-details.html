@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrimeStack - Terminal Details & Requirements</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 900px; margin: 0 auto; padding: 40px; background: #f5f5f5; }
+        .header { text-align: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 3px solid #2563eb; }
+        .header h1 { color: #1e293b; margin: 0; font-size: 32px; }
+        .tutorial-step { background: white; padding: 25px; margin-bottom: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .tutorial-step h2 { color: #1e293b; font-size: 22px; margin-top: 0; border-left: 4px solid #2563eb; padding-left: 12px; }
+        .step-number { display: inline-block; width: 40px; height: 40px; background: #2563eb; color: white; border-radius: 50%; text-align: center; line-height: 40px; font-weight: bold; font-size: 18px; margin-right: 15px; }
+        .info-box { background: #f0f9ff; border: 1px solid #bae6fd; padding: 15px; border-radius: 6px; margin: 15px 0; }
+        .info-box h4 { margin: 0 0 10px 0; color: #0369a1; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f8fafc; font-weight: 600; color: #334155; }
+        .highlight { background: #fef3c7; padding: 3px 8px; border-radius: 4px; font-weight: 600; color: #92400e; }
+        .status { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+        .status.registered { background: #dbeafe; color: #1e40af; }
+        .status.active { background: #dcfce7; color: #166534; }
+        .credentials-box { background: #f8fafc; border: 2px solid #3b82f6; padding: 20px; border-radius: 8px; margin: 15px 0; }
+        .credentials-box h3 { color: #1e40af; margin-top: 0; }
+        .code { background: #1e1e1e; color: #d4d4d4; padding: 12px; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; margin: 10px 0; }
+        .footer { text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #cbd5e1; color: #64748b; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📱 PrimeStack Terminal Details</h1>
+        <p>Complete Terminal Specifications & Requirements</p>
+        <p><strong>Date:</strong> November 30, 2026</p>
+    </div>
+
+    <div class="tutorial-step">
+        <div class="step-header">
+            <span class="step-number">1</span>
+            <h2>Registered Terminal Information</h2>
+        </div>
+        <div class="credentials-box">
+            <h3>Terminal Identity</h3>
+            <table>
+                <tr><td><strong>Terminal ID (TID)</strong></td><td><span class="highlight">EP022162</span></td></tr>
+                <tr><td><strong>Serial Number</strong></td><td>PS-RECV-0001</td></tr>
+                <tr><td><strong>Terminal Model</strong></td><td>Not specified</td></tr>
+                <tr><td><strong>Status</strong></td><td><span class="status.registered">REGISTERED</span></td></tr>
+            </table>
+        </div>
+        <div class="info-box">
+            <h4>Merchant Association</h4>
+            <table>
+                <tr><td><strong>Merchant ID</strong></td><td>100000000036000</td></tr>
+                <tr><td><strong>Merchant Name</strong></td><td>PRIMESTACK TECHNOLOGIES LLC</td></tr>
+            </table>
+        </div>
+        <div class="info-box">
+            <h4>Terminal Configuration</h4>
+            <table>
+                <tr><td><strong>Supported Currencies</strong></td><td>USD, EUR</td></tr>
+                <tr><td><strong>Terminal Type</strong></td><td>Receiving Terminal (PSRECV01)</td></tr>
+                <tr><td><strong>Server Connection</strong></td><td>HTTPS (port 443)</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="tutorial-step">
+        <div class="step-header">
+            <span class="step-number">2</span>
+            <h2>Server Connection Details</h2>
+        </div>
+        <div class="credentials-box">
+            <h3>Primary Server</h3>
+            <table>
+                <tr><td><strong>Server IP/Network</strong></td><td>217.165.19.223</td></tr>
+                <tr><td><strong>Port</strong></td><td>443 (HTTPS)</td></tr>
+                <tr><td><strong>Protocol</strong></td><td>HTTPS / TLS 1.2+</td></tr>
+                <tr><td><strong>Endpoint</strong></td><td>/supe/ingest</td></tr>
+            </table>
+        </div>
+        <div class="credentials-box">
+            <h3>Secondary Server (Failover)</h3>
+            <table>
+                <tr><td><strong>Server IP/Network</strong></td><td>217.165.19.223</td></tr>
+                <tr><td><strong>Port</strong></td><td>443 (HTTPS)</td></tr>
+                <tr><td><strong>Protocol</strong></td><td>HTTPS / TLS 1.2+</td></tr>
+                <tr><td><strong>Endpoint</strong></td><td>/supe/ingest</td></tr>
+            </table>
+        </div>
+        <div class="info-box">
+            <h4>Terminal Configuration</h4>
+            <table>
+                <tr><td><strong>MSN</strong></td><td>PSM-4AA182A2</td></tr>
+                <tr><td><strong>Platform URL</strong></td><td>http://localhost:9006</td></tr>
+                <tr><td><strong>Environment</strong></td><td>Development</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="tutorial-step">
+        <div class="step-header">
+            <span class="step-number">3</span>
+            <h2>Required Headers for API Calls</h2>
+        </div>
+        <div class="info-box">
+            <h4>Authentication Headers</h4>
+            <table>
+                <tr><td><strong>X-PrimeStack-Key-Id</strong></td><td>psk_demo_key_001</td></tr>
+                <tr><td><strong>X-PrimeStack-Signature</strong></td><td>HMAC-SHA256 of request body</td></tr>
+                <tr><td><strong>X-Checksum-SHA256</strong></td><td>SHA256 of request body</td></tr>
+                <tr><td><strong>Content-Type</strong></td><td>application/xml or application/json</td></tr>
+            </table>
+        </div>
+        <div class="code">
+# Example pacs.008 Upload Request
+POST http://localhost:9006/supe/ingest
+X-PrimeStack-Key-Id: psk_demo_key_001
+X-PrimeStack-Signature: [HMAC-SHA256]
+X-Checksum-SHA256: [SHA256]
+Content-Type: application/xml
+
+[XML body]
+        </div>
+    </div>
+
+    <div class="tutorial-step">
+        <div class="step-header">
+            <span class="step-number">4</span>
+            <h2>Supported Message Formats</h2>
+        </div>
+        <div class="info-box">
+            <h4>ISO 20022 Formats</h4>
+            <table>
+                <tr><td><strong>pacs.008</strong></td><td>Payment initiation (SEPA Credit Transfer)</td></tr>
+                <tr><td><strong>pacs.002</strong></td><td>Status report (ACSC, RJCT, etc.)</td></tr>
+                <tr><td><strong>camt.054</strong></td><td>Credit notification (confirmation)</td></tr>
+                <tr><td><strong>pain.001</strong></td><td>Payment initiation (XML)</td></tr>
+            </table>
+        </div>
+        <div class="info-box">
+            <h4>JSON Format</h4>
+            <table>
+                <tr><td><strong>format</strong></td><td>"MANUAL_UPLOAD" or file-specific type</td></tr>
+                <tr><td><strong>amount</strong></td><td>String (e.g., "1.00")</td></tr>
+                <tr><td><strong>currency</strong></td><td>3-letter code (e.g., "USD")</td></tr>
+                <tr><td><strong>reference</strong></td><td>Unique transaction reference</td></tr>
+                <tr><td><strong>sender</strong></td><td>Optional sender name</td></tr>
+                <tr><td><strong>senderAccount</strong></td><td>Optional sender account</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="tutorial-step">
+        <div class="step-header">
+            <span class="step-number">5</span>
+            <h2>Wise Integration Details</h2>
+        </div>
+        <div class="credentials-box">
+            <h3>Wise Profile Information</h3>
+            <table>
+                <tr><td><strong>Wise Profile ID</strong></td><td>94913186</td></tr>
+                <tr><td><strong>Wise Balance ID</strong></td><td>162254154</td></tr>
+                <tr><td><strong>Environment</strong></td><td>Live</td></tr>
+                <tr><td><strong>API Endpoint</strong></td><td>https://api.transferwise.com</td></tr>
+            </table>
+        </div>
+        <div class="info-box">
+            <h4>Wise Funding Instructions</h4>
+            <p>To fund your Wise balance, send USD to:</p>
+            <table>
+                <tr><td><strong>Account Name</strong></td><td>PRIMESTACK TECHNOLOGIES LLC</td></tr>
+                <tr><td><strong>Bank</strong></td><td>Column Bank (Wise partner)</td></tr>
+                <tr><td><strong>Routing Number</strong></td><td>084009519</td></tr>
+                <tr><td><strong>Account Number</strong></td><td>343612919064346</td></tr>
+                <tr><td><strong>Address</strong></td><td>108 W 13th St, Wilmington, DE, 19801, USA</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="tutorial-step">
+        <div class="step-header">
+            <span class="step-number">6</span>
+            <h2>Recipient Bank Details (Payouts)</h2>
+        </div>
+        <div class="credentials-box">
+            <h3>LOUIS CALTEN INTERNATIONAL LLP</h3>
+            <table>
+                <tr><td><strong>Account Name</strong></td><td>LOUIS CALTEN INTERNATIONAL LLP</td></tr>
+                <tr><td><strong>Bank Name</strong></td><td>Community Federal Savings Bank</td></tr>
+                <tr><td><strong>Fedwire Routing</strong></td><td>026073008</td></tr>
+                <tr><td><strong>Account Number</strong></td><td>8335373337</td></tr>
+                <tr><td><strong>Address</strong></td><td>5 Penn Plaza, 14th Floor, New York, NY 10001, USA</td></tr>
+                <tr><td><strong>Currency</strong></td><td>USD</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="tutorial-step">
+        <div class="step-header">
+            <span class="step-number">7</span>
+            <h2>Current Ledger Status</h2>
+        </div>
+        <div class="info-box">
+            <h4>Platform Balances</h4>
+            <table>
+                <tr><td><strong>Account</strong></td><td>Code</td><td>Balance</td><td>Type</td></tr>
+                <tr><td>SYSTEM-FUNDING-USD</td><td>SYSTEM-FUNDING-USD</td><td>$52,257.34</td><td>ASSET</td></tr>
+                <tr><td>PLATFORM:RESERVE:USD</td><td>PLATFORM:RESERVE:USD</td><td>$52,244.00</td><td>LIABILITY</td></tr>
+                <tr><td>WISE BALANCE</td><td>162254154 (USD)</td><td>$0.00</td><td>ASSET (Wise)</td></tr>
+            </table>
+        </div>
+        <div class="warning" style="background: #fff7ed; border-color: #fb923c;">
+            <h4 style="color: #c2410c;">⚠️ Note</h4>
+            <p>Wise Balance ID <strong>162254154</strong> shows $0.00. To enable payouts, you need to fund Wise first or use the ledger balance directly.</p>
+        </div>
+    </div>
+
+    <div class="tutorial-step" style="text-align: center; background: #f8fafc;">
+        <h2>📋 Terminal Quick Reference</h2>
+        <table style="margin: 0 auto; max-width: 600px;">
+            <tr><td><strong>Terminal ID</strong></td><td>EP022162</td></tr>
+            <tr><td><strong>Merchant ID</strong></td><td>100000000036000</td></tr>
+            <tr><td><strong>MSN</strong></td><td>PSM-4AA182A2</td></tr>
+            <tr><td><strong>Server 1</strong></td><td>217.165.19.223:443</td></tr>
+            <tr><td><strong>Server 2</strong></td><td>217.165.19.223:443</td></tr>
+            <tr><td><strong>HMAC Key</strong></td><td>psk_demo_key_001</td></tr>
+            <tr><td><strong>Wise Profile</strong></td><td>94913186</td></tr>
+            <tr><td><strong>Wise Balance</strong></td><td>162254154</td></tr>
+        </table>
+    </div>
+
+    <div class="footer">
+        <p>PrimeStack Asset Gateway - Payment Switch Platform</p>
+        <p>Email: info@primestacktechnologies.com | Phone: (628) 207-5215</p>
+        <p>Address: 1500 N Grant St, Ste N, Denver, CO 80203, USA</p>
+    </div>
+</body>
+</html>

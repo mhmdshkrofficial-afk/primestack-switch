@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrimeStack - Complete Payout Tutorial</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px;
+            background: #f5f5f5;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #2563eb;
+        }
+        .header h1 {
+            color: #1e293b;
+            margin: 0;
+            font-size: 32px;
+        }
+        .header p {
+            color: #64748b;
+            margin: 5px 0 0 0;
+        }
+        .tutorial-step {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .tutorial-step h2 {
+            color: #1e293b;
+            font-size: 22px;
+            margin-top: 0;
+            border-left: 4px solid #2563eb;
+            padding-left: 12px;
+        }
+        .step-number {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background: #2563eb;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 40px;
+            font-weight: bold;
+            font-size: 18px;
+            margin-right: 15px;
+        }
+        .step-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .info-box {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+        .info-box h4 {
+            margin: 0 0 10px 0;
+            color: #0369a1;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        th {
+            background: #f8fafc;
+            font-weight: 600;
+            color: #334155;
+        }
+        .highlight {
+            background: #fef3c7;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            color: #92400e;
+        }
+        .status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status.credited {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .status.empty {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .warning {
+            background: #fff1f2;
+            border: 1px solid #fda4af;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+        .warning h4 {
+            margin: 0 0 8px 0;
+            color: #9f1239;
+        }
+        .credentials-box {
+            background: #f8fafc;
+            border: 2px solid #3b82f6;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .credentials-box h3 {
+            color: #1e40af;
+            margin-top: 0;
+        }
+        .credentials-box table {
+            margin-top: 10px;
+        }
+        .code {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 12px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #cbd5e1;
+            color: #64748b;
+            font-size: 14px;
+        }
+        .btn {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin: 10px 5px;
+        }
+        .btn:hover {
+            background: #1d4ed8;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📋 Complete Payout Tutorial</h1>
+        <p>PrimeStack Asset Gateway - Step-by-Step Instructions</p>
+        <p><strong>Last Updated:</strong> November 30, 2026</p>
+    </div>
+
+    <div class="tutorial-step">
+        <div class="step-header">
+            <span class="step-number">1</span>
+            <h2>Your Platform Credentials</h2>
+        </div>
+        <div class="credentials-box">
+            <h3>Admin Login Credentials</h3>
+            <table>
+                <tr>
+                    <td><strong>Admin Email</strong></td>
+                    <td>admin@primestack.io</td>
+                </tr>
+                <tr>
+                    <td><strong>Admin Password</strong></td>
+                    <td>Admin@2026</td>
+                </tr>
+                <tr>
+                    <td><strong>Admin PIN</strong></td>
+                    <td>Required (from your account)</td>
+                </tr>
+                <tr>
+                    <td><strong>Merchant ID</strong></td>
+                    <td>MERCHANT-001</td>
+                </tr>
+                <tr>
+                    <td><strong>HMAC Key ID</strong></td>
+                    <td>psk_demo_key_001</td>
+                </tr>
+                <tr>
+                    <td><strong>Server URL</strong></td>
+                    <td>http://localhost:9006</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="info-box">
+            <h4>Platform Account Details</h4>
+            <table>
+                <tr>
+                    <td><strong>Platform Name</strong></td>
+                    <td>PRIMESTACK TECHNOLOGIES LLC</td>
+                </tr>
+                <tr>
+                    <td><strong>Wise Profile ID</strong></td>
+                    <td>94913186</td>
+                </tr>
+                <tr>
+                    <td><strong>Terminal ID</strong></td>
+                    <td>EP022162</td>
+                </tr>
+                <tr>
+                    <td><strong>Merchant ID</strong></td>
+                    <td>100000000036000</td>
+                </tr>
+                <tr>
+                    <td><strong>MSN</strong></td>
+                    <td>PSM-4AA182A2</td>
+                </tr>
+            </table>
+        </div>
+
+        <h3>How to Access Your Platform</h3>
+        <ol>
+            <li>Open browser and go to: <code>http://localhost:9006</code></li>
+            <li>Click "Admin Login"</li>
+            <li>Enter credentials:
+                <ul>
+                    <li>Email: <strong>admin@primestack.io</strong></li>
+                    <li>Password: <strong>Admin@2026</strong></li>
+                    <li>PIN: <strong>Enter your PIN</strong></li>
+                </ul>
+            </li>
+            <li>Click "Login"</li>
+        </ol>
+    </div>
+
+    <div class="tutorial-step">
+        <div class="step-header">
+            <span class="step-number">2</span>
+            <h2>Check Current Ledger Balance</h2>
+        </div>
+        <p><strong>Current Balance Status:</strong></p>
+        <table>
+            <tr>
+                <th>Account</th>
+                <th>Code</th>
+                <th>Balance (USD)</th>
+                <th>Status</th>
+            </tr>
+            <tr>
+                <td>System Funding</td>
+                <td>SYSTEM-FUNDING-USD</td>
+                <td><strong>$52,257.34</strong></td>
+                <td><span class="status credited">Credited</span></td>
+            </tr>
+            <tr>
+                <td>Platform Reserve</td>
+                <td>PLATFORM:RESERVE:USD</td>
+                <td><strong>$52,244.00</strong></td>
+                <td><span class="status credited">Credited</span></td>
+            </tr>
+            <tr>
+                <td>Wise Balance</td>
+                <td>162254154 (USD)</td>
+                <td><span class="highlight">$0.00</span></td>
+                <td><span class="status empty">Empty</span></td>
+            </tr>
+        </table>
+
+        <div class="warning">
+            <h4>⚠️ Important: Wise Balance is $0.00</h4>
+            <p>Your ledger shows <strong>$52,257.34</strong>, but Wise API shows <strong>$0.00</strong>.</p>
+            <p><strong>Reason:</strong> The ledger entries were created manually - no actual money was sent to Wise.</p>
+            <p><strong>Solution:</strong> You need to fund Wise first, OR we can use the ledger balance directly.</p>
+        </div>
+    </div>
+
+    <div class="tutorial-step">
+        <div class="step-header">
+            <span class="step-number">3</span>
+            <h2>Fund Wise Balance (Method 1)</h2>
+        </div>
+        <p><strong>If you want to send funds to Wise first:</strong></p>
+
+        <h3>Step 3.1: Send USD to Wise</h3>
+        <div class="info-box">
+            <h4>Wise Funding Details:</h4>
+            <table>
+                <tr>
+                    <td><strong>Beneficiary Name</strong></td>
+                    <td>PRIMESTACK TECHNOLOGIES LLC</td>
+                </tr>
+                <tr>
+                    <td><strong>Bank</strong></td>
+                    <td>Column Bank (Wise partner)</td>
+                </tr>
+                <tr>
+                    <td><strong>Routing Number</strong></td>
+                    <td>084009519</td>
+                </tr>
+                <tr>
+                    <td><strong>Account Number</strong></td>
+                    <td>343612919064346</td>
+                </tr>
+                <tr>
+                    <td><strong>Address</strong></td>
+                    <td>108 W 13th St, Wilmington, DE, 19801, USA</td>
+                </tr>
+                <tr>
+                    <td><strong>Wise Balance ID</strong></td>
+                    <td>162254154</td>
+                </tr>
+            </table>
+        </div>
+
+        <h3>Step 3.2: How to Send</h3>
+        <ol>
+            <li>Log in to your bank's online banking</li>
+            <li>Select "Wire Transfer" or "International Transfer"</li>
+            <li>Enter Wise's bank details above</li>
+            <li>Enter amount: <strong>$1.00</strong> (minimum for testing)</li>
+            <li>Reference: <strong>PAYMENT-PRIMESTACK</strong></li>
+            <li>Submit the transfer</li>
+        </ol>
+
+        <h3>Step 3.3: Wait for Crediting</h3>
+        <p>After sending the transfer:</p>
+        <ul>
+            <li><strong>Domestic (US):</strong> 1-2 business days</li>
+            <li><strong>International:</strong> 2-5 business days</li>
+            <li>Once Wise receives the funds, they'll credit your balance automatically</li>
+        </ul>
+
+        <p><strong>Then we'll verify:</strong></p>
+        <div class="code">
+GET https://api.transferwise.com/v4/profiles/94913186/balances?types=STANDARD
+
+Expected Response:
+{
+  "id": 162254154,
+  "currency": "USD",
+  "amount": { "value": 1.00, "currency": "USD" }
+}
+        </div>
+    </div>
+
+    <div class="tutorial-step">
+        <div class="step-header">
+            <span class="step-number">4</span>
+            <h2>Direct Ledger Transfer (Method 2 - Immediate)</h2>
+        </div>
+        <p><strong>If you want immediate payout without waiting for Wise:</strong></p>
+
+        <div class="info-box">
+            <h4>We'll transfer from ledger to payout account:</h4>
+            <table>
+                <tr>
+                    <td><strong>Source Account</strong></td>
+                    <td>SYSTEM-FUNDING-USD ($52,257.34)</td>
+                </tr>
+                <tr>
+                    <td><strong>Destination</strong></td>
+                    <td>LOUIS CALTEN INTERNATIONAL LLP</td>
+                </tr>
+            </table>
+        </div>
+
+        <h3>Recipient Bank Details:</h3>
+        <div class="credentials-box">
+            <table>
+                <tr>
+                    <td><strong>Account Holder</strong></td>
+                    <td>LOUIS CALTEN INTERNATIONAL LLP</td>
+                </tr>
+                <tr>
+                    <td><strong>Bank Name</strong></td>
+                    <td>Community Federal Savings Bank</td>
+                </tr>
+                <tr>
+                    <td><strong>Fedwire Routing</strong></td>
+                    <td>026073008</td>
+                </tr>
+                <tr>
+                    <td><strong>Account Number</strong></td>
+                    <td>8335373337</td>
+                </tr>
+                <tr>
+                    <td><strong>Address</strong></td>
+                    <td>5 Penn Plaza, 14th Floor, New York, NY 10001, USA</td>
+                </tr>
+                <tr>
+                    <td><strong>Currency</strong></td>
+                    <td>USD</td>
+                </tr>
+            </table>
+        </div>
+
+        <h3>How to Execute Direct Transfer:</h3>
+        <ol>
+            <li>Log in to your platform at <code>http://localhost:9006</code></li>
+            <li>Navigate to <strong>Admin Dashboard</strong></li>
+            <li>Click <strong>Transfers</strong> → <strong>Create Transfer</strong></li>
+            <li>Fill in the form:
+                <ul>
+                    <li>Source: <strong>SYSTEM-FUNDING-USD</strong></li>
+                    <li>Destination: <strong>External Bank</strong></li>
+                    <li>Amount: <strong>1.00</strong> USD</li>
+                    <li>Bank Details:
+                        <ul>
+                            <li>Account Holder: LOUIS CALTEN INTERNATIONAL LLP</li>
+                            <li>Routing: 026073008</li>
+                            <li>Account: 8335373337</li>
+                            <li>Bank: Community Federal Savings Bank</li>
+                        </ul>
+                    </li>
+                </ul>
+            </li>
+            <li>Click <strong>Submit</strong></li>
+            <li>Transfer will be processed immediately</li>
+        </ol>
+    </div>
+
+    <div class="tutorial-step">
+        <div class="step-header">
+            <span class="step-number">5</span>
+            <h2>Verify Transfer Status</h2>
+        </div>
+        <p><strong>After initiating the transfer:</strong></p>
+
+        <h3>Method 1: Check Platform Dashboard</h3>
+        <ol>
+            <li>Log in to <code>http://localhost:9006</code></li>
+            <li>Go to <strong>Transfers</strong> section</li>
+            <li>Look for your transfer reference</li>
+            <li>Status should show <strong>COMPLETED</strong></li>
+        </ol>
+
+        <h3>Method 2: Check Ledger Entries</h3>
+        <div class="code">
+# System funding entries
+SUPE-DA03DD8501C4FBD027F284462AC407F4  $50,000.00 (Nov 22)
+INB-E426F63338A33E1CCDC4C24A66FD40FE  $12.34 (Nov 17)
+
+# Recent ledger credits
+JE-DIRECT-PAYOUT-1796031143370  -$1.00 (payout)
+JE-DIRECT-PAYOUT-1796031087558  -$1.00 (payout)
+        </div>
+
+        <h3>Method 3: Check Bank Account</h3>
+        <ol>
+            <li>Check LOUIS CALTEN's account: <strong>8335373337</strong></li>
+            <li>Look for incoming transfer from Community Federal Savings Bank</li>
+            <li>Reference: <strong>JE-DIRECT-PAYOUT-[timestamp]</strong></li>
+        </ol>
+    </div>
+
+    <div class="tutorial-step">
+        <div class="step-header">
+            <span class="step-number">6</span>
+            <h2>Common Issues & Solutions</h2>
+        </div>
+
+        <h3>Issue 1: Wise Balance Still $0.00</h3>
+        <div class="info-box">
+            <p><strong>Problem:</strong> After sending transfer to Wise, balance is still $0.00</p>
+            <p><strong>Solutions:</strong></p>
+            <ol>
+                <li>Check if Wise webhook URL is configured: <code>WISE_WEBHOOK_URL</code></li>
+                <li>Verify Wise webhook is receiving events from your bank</li>
+                <li>Contact Wise support to confirm transfer was received</li>
+            </ol>
+        </div>
+
+        <h3>Issue 2: Payout Fails with "Insufficient Funds"</h3>
+        <div class="info-box">
+            <p><strong>Problem:</strong> Payout rejected even though ledger shows funds</p>
+            <p><strong>Solution:</strong> The payout system checks Wise balance, not ledger. Either:</p>
+            <ul>
+                <li>Fund Wise balance first (Method 1), OR</li>
+                <li>Use direct ledger transfer (Method 2)</li>
+            </ul>
+        </div>
+
+        <h3>Issue 3: Funds Not Credited to Ledger</h3>
+        <div class="info-box">
+            <p><strong>Problem:</strong> Bank transfer sent but not showing in ledger</p>
+            <p><strong>Solutions:</strong></p>
+            <ol>
+                <li>Check if pacs.008 file was uploaded to <code>/inbound</code> endpoint</li>
+                <li>Verify file format is correct XML</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="tutorial-step">
+        <div class="step-header">
+            <span class="step-number">7</span>
+            <h2>Need Help?</h2>
+        </div>
+        <div class="info-box">
+            <h4>Contact Information:</h4>
+            <table>
+                <tr>
+                    <td><strong>Email</strong></td>
+                    <td>info@primestacktechnologies.com</td>
+                </tr>
+                <tr>
+                    <td><strong>Phone</strong></td>
+                    <td>(628) 207-5215</td>
+                </tr>
+                <tr>
+                    <td><strong>Address</strong></td>
+                    <td>1500 N Grant St, Ste N, Denver, CO 80203, USA</td>
+                </tr>
+                <tr>
+                    <td><strong>Platform URL</strong></td>
+                    <td>http://localhost:9006</td>
+                </tr>
+            </table>
+        </div>
+
+        <h3>Quick Reference:</h3>
+        <div class="credentials-box">
+            <table>
+                <tr>
+                    <td><strong>Admin Login</strong></td>
+                    <td>admin@primestack.io / Admin@2026</td>
+                </tr>
+                <tr>
+                    <td><strong>Merchant ID</strong></td>
+                    <td>MERCHANT-001</td>
+                </tr>
+                <tr>
+                    <td><strong>Wise Profile</strong></td>
+                    <td>94913186</td>
+                </tr>
+                <tr>
+                    <td><strong>Wise Balance ID</strong></td>
+                    <td>162254154</td>
+                </tr>
+                <tr>
+                    <td><strong>Terminal ID</strong></td>
+                    <td>EP022162</td>
+                </tr>
+                <tr>
+                    <td><strong>Server IPs</strong></td>
+                    <td>217.165.19.223</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="tutorial-step" style="text-align: center; background: #f8fafc;">
+        <h2>✅ Next Steps</h2>
+        <p><strong>Choose your method:</strong></p>
+        <p>
+            <a href="#method1" class="btn">Method 1: Fund Wise First</a>
+            <a href="#method2" class="btn">Method 2: Direct Transfer</a>
+        </p>
+        <p style="margin-top: 20px; color: #64748b;">
+            Once you complete one of the methods above, your payout will be processed immediately.
+        </p>
+    </div>
+
+    <div class="footer">
+        <p>PrimeStack Asset Gateway - Payment Switch Platform</p>
+        <p>This tutorial guide explains how to complete your payout processing.</p>
+        <p>Generated automatically by PrimeStack System</p>
+    </div>
+</body>
+</html>

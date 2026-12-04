@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrimeStack - Payout Requirements</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px;
+            background: #f5f5f5;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #2563eb;
+        }
+        .header h1 {
+            color: #1e293b;
+            margin: 0;
+            font-size: 32px;
+        }
+        .header p {
+            color: #64748b;
+            margin: 5px 0 0 0;
+        }
+        .section {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .section h2 {
+            color: #1e293b;
+            font-size: 22px;
+            margin-top: 0;
+            border-left: 4px solid #2563eb;
+            padding-left: 12px;
+        }
+        .section h3 {
+            color: #334155;
+            font-size: 18px;
+            margin-top: 20px;
+        }
+        .info-box {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+        .info-box h4 {
+            margin: 0 0 10px 0;
+            color: #0369a1;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        th {
+            background: #f8fafc;
+            font-weight: 600;
+            color: #334155;
+        }
+        tr:hover {
+            background: #f1f5f9;
+        }
+        .highlight {
+            background: #fef3c7;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            color: #92400e;
+        }
+        .status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .status.credited {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .status.confirmed {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        .cta {
+            background: #2563eb;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 6px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .cta:hover {
+            background: #1d4ed8;
+        }
+        .code {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 12px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+        .warning {
+            background: #fff1f2;
+            border: 1px solid #fda4af;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+        .warning h4 {
+            margin: 0 0 8px 0;
+            color: #9f1239;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #cbd5e1;
+            color: #64748b;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>💰 Payout Processing Requirements</h1>
+        <p>PrimeStack Asset Gateway - Account: PRIMESTACK TECHNOLOGIES LLC</p>
+        <p><strong>Date:</strong> November 30, 2026</p>
+    </div>
+
+    <div class="section">
+        <h2>📊 Current Account Status</h2>
+        <table>
+            <tr>
+                <th>Account</th>
+                <th>Code / ID</th>
+                <th>Balance (USD)</th>
+                <th>Status</th>
+            </tr>
+            <tr>
+                <td>System Funding (Ledger)</td>
+                <td>SYSTEM-FUNDING-USD</td>
+                <td><strong>$52,257.34</strong></td>
+                <td><span class="status credited">Credited</span></td>
+            </tr>
+            <tr>
+                <td>Platform Reserve (Ledger)</td>
+                <td>PLATFORM:RESERVE:USD</td>
+                <td><strong>$52,244.00</strong></td>
+                <td><span class="status credited">Credited</span></td>
+            </tr>
+            <tr>
+                <td>Wise Balance (Actual Funds)</td>
+                <td>162254154 (USD)</td>
+                <td><span class="highlight">$0.00</span></td>
+                <td><span class="status pending">Empty - NO FUNDS</span></td>
+            </tr>
+        </table>
+        <p><strong>⚠️ CRITICAL:</strong> The ledger shows $52,257.34, but <strong>Wise API shows $0.00</strong>. This is why payouts are failing.</p>
+    </div>
+
+    <div class="section">
+        <h2>⚠️ Critical Issue: Wise Balance Empty</h2>
+        <div class="warning">
+            <h4>⚠️ The ledger shows funds, but Wise has $0.00</h4>
+            <p>Your ledger account <code>SYSTEM-FUNDING-USD</code> has <strong>$52,257.34</strong>, but your Wise balance ID <code>162254154</code> shows <strong>$0.00</strong>.</p>
+            <p><strong>This is why payouts are failing:</strong> The payout system checks Wise API for available balance, and since Wise has $0.00, it rejects the payout request.</p>
+            <p><strong>The ledger entries were created manually - no actual money was sent to Wise.</strong></p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>📋 Recent Fund Entries (From Our System)</h2>
+        <p>The following funds have been credited to your ledger:</p>
+        <div class="info-box">
+            <h4>Fund Entry #1 (Nov 22, 2026):</h4>
+            <table>
+                <tr>
+                    <td><strong>Reference</strong></td>
+                    <td>SUPE-DA03DD8501C4FBD027F284462AC407F4</td>
+                </tr>
+                <tr>
+                    <td><strong>Source</strong></td>
+                    <td>pacs.008 XML - LIBERTIES RESERVES</td>
+                </tr>
+                <tr>
+                    <td><strong>Amount</strong></td>
+                    <td>$50,000.00 USD</td>
+                </tr>
+                <tr>
+                    <td><strong>Destination</strong></td>
+                    <td>SYSTEM-FUNDING-USD</td>
+                </tr>
+                <tr>
+                    <td><strong>Status</strong></td>
+                    <td><span class="status credited">CREDITED</span></td>
+                </tr>
+            </table>
+        </div>
+        <div class="info-box">
+            <h4>Fund Entry #2 (Nov 17, 2026):</h4>
+            <table>
+                <tr>
+                    <td><strong>Reference</strong></td>
+                    <td>INB-E426F63338A33E1CCDC4C24A66FD40FE</td>
+                </tr>
+                <tr>
+                    <td><strong>Source</strong></td>
+                    <td>Wise Webhook - BNK-TEST-E2E</td>
+                </tr>
+                <tr>
+                    <td><strong>Amount</strong></td>
+                    <td>$12.34 USD</td>
+                </tr>
+                <tr>
+                    <td><strong>Destination</strong></td>
+                    <td>WALLET-TEST-RESERVE-001-USD</td>
+                </tr>
+                <tr>
+                    <td><strong>Status</strong></td>
+                    <td><span class="status credited">CREDITED</span></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>🎯 WHAT WE NEED FROM YOU</h2>
+        <p><strong>We need the following information to complete the payout processing:</strong></p>
+        
+        <h3>1. Sender's Bank Transfer Details (Required for Funding Wise)</h3>
+        <p>To fund your Wise balance (Balance ID: <code>162254154</code>), we need:</p>
+        <div class="info-box">
+            <h4>Required Information:</h4>
+            <table>
+                <tr>
+                    <td><strong>Sender Name</strong></td>
+                    <td>Full legal name of the person/company sending funds</td>
+                </tr>
+                <tr>
+                    <td><strong>Sender Bank</strong></td>
+                    <td>Bank name and country</td>
+                </tr>
+                <tr>
+                    <td><strong>Sender Account</strong></td>
+                    <td>Account number or IBAN</td>
+                </tr>
+                <tr>
+                    <td><strong>Transfer Reference</strong></td>
+                    <td>Transaction ID or reference number</td>
+                </tr>
+                <tr>
+                    <td><strong>Transfer Date</strong></td>
+                    <td>When was the transfer initiated?</td>
+                </tr>
+                <tr>
+                    <td><strong>Transfer Amount</strong></td>
+                    <td>Amount and currency</td>
+                </tr>
+            </table>
+        </div>
+
+        <h3>2. Reference of the "Pending" Fund</h3>
+        <p>You mentioned "the first fund is pending". Please provide:</p>
+        <div class="info-box">
+            <h4>Required Information:</h4>
+            <table>
+                <tr>
+                    <td><strong>Fund Reference ID</strong></td>
+                    <td>The ID from your upload (pacs.008, JSON, or XML file)</td>
+                </tr>
+                <tr>
+                    <td><strong>Upload Date</strong></td>
+                    <td>When was the file uploaded?</td>
+                </tr>
+                <tr>
+                    <td><strong>Amount</strong></td>
+                    <td>Amount being uploaded</td>
+                </tr>
+            </table>
+        </div>
+        <p><strong>Current Status:</strong> We don't see any pending funds in our system. The only credits are from Nov 17 and Nov 22.</p>
+
+        <h3>3. Recipient Details (For Payout)</h3>
+        <p>For payout to LOUIS CALTEN:</p>
+        <div class="info-box">
+            <h4>Bank Details:</h4>
+            <table>
+                <tr>
+                    <td><strong>Account Name</strong></td>
+                    <td>LOUIS CALTEN</td>
+                </tr>
+                <tr>
+                    <td><strong>Bank Name</strong></td>
+                    <td>ICICI Bank</td>
+                </tr>
+                <tr>
+                    <td><strong>Account Number</strong></td>
+                    <td>029905003783</td>
+                </tr>
+                <tr>
+                    <td><strong>SWIFT Code</strong></td>
+                    <td>ICICINBBXXX</td>
+                </tr>
+                <tr>
+                    <td><strong>Bank Address</strong></td>
+                    <td>148/751, 26th Main Road, Jaya Nagar 9th Block, Bengaluru, Karnataka 560069, India</td>
+                </tr>
+            </table>
+        </div>
+
+        <h3>4. Terminal/Server Details (For T2T transfer)</h3>
+        <p>For terminal-to-terminal transfer:</p>
+        <div class="info-box">
+            <h4>Required Information:</h4>
+            <table>
+                <tr>
+                    <td><strong>Terminal ID</strong></td>
+                    <td>EP022162</td>
+                </tr>
+                <tr>
+                    <td><strong>Merchant ID</strong></td>
+                    <td>100000000036000</td>
+                </tr>
+                <tr>
+                    <td><strong>Server 1</strong></td>
+                    <td>217.165.19.223:443</td>
+                </tr>
+                <tr>
+                    <td><strong>Server 2</strong></td>
+                    <td>217.165.19.223:443</td>
+                </tr>
+                <tr>
+                    <td><strong>MSN</strong></td>
+                    <td>PSM-4AA182A2</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>🔄 Current Process Flow</h2>
+        <div class="info-box">
+            <h4>What's Happening Now:</h4>
+            <ol>
+                <li><strong>Funds Uploaded:</strong> JSON/bank files uploaded (pacs.008 format)</li>
+                <li><strong>First Fund Pending:</strong> First upload is in PENDING status</li>
+                <li><strong>Wise Balance Empty:</strong> Wise API returns $0.00 for balance ID 162254154</li>
+                <li><strong>Payout Failed:</strong> System checks Wise balance before payout</li>
+            </ol>
+        </div>
+
+        <h3>The Problem:</h3>
+        <div class="info-box">
+            <h4>Why This Happened:</h4>
+            <p>The ledger entries show $52,257.34 in <code>SYSTEM-FUNDING-USD</code>, but these are <strong>ledger-only entries</strong>. No actual funds were sent to Wise API balance ID <code>162254154</code>.</p>
+            <p>Wise has <strong>$0.00</strong> because:</p>
+            <ul>
+                <li>No bank transfer was made to the Wise account, OR</li>
+                <li>The Wise webhook URL is not configured, OR</li>
+                <li>The webhook is not reaching your server</li>
+            </ul>
+            <p><strong>To complete payouts, you MUST send funds to Wise first.</strong></p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>✅ Immediate Actions Required</h2>
+        
+        <h3>Action 1: Fund Wise Balance (Required)</h3>
+        <p>Send USD to your Wise account (Balance ID: <code>162254154</code>):</p>
+        <div class="info-box">
+            <h4>Wise Bank Details (for funding):</h4>
+            <table>
+                <tr>
+                    <td><strong>Account Name</strong></td>
+                    <td>PRIMESTACK TECHNOLOGIES LLC</td>
+                </tr>
+                <tr>
+                    <td><strong>Bank</strong></td>
+                    <td>Column Bank (Wise partner)</td>
+                </tr>
+                <tr>
+                    <td><strong>Routing Number</strong></td>
+                    <td>084009519</td>
+                </tr>
+                <tr>
+                    <td><strong>Account Number</strong></td>
+                    <td>343612919064346</td>
+                </tr>
+                <tr>
+                    <td><strong>Address</strong></td>
+                    <td>108 W 13th St, Wilmington, DE, 19801, USA</td>
+                </tr>
+            </table>
+        </div>
+
+        <h3>Action 2: Confirm Pending Upload</h3>
+        <p>Please provide the <strong>reference ID</strong> of the pending fund so we can confirm it in the ledger.</p>
+        <p>Is it a <strong>pacs.008 XML</strong> file upload? What is the file name or reference?</p>
+
+        <h3>Action 3: Verify Payout Destination</h3>
+        <p>Confirm which account should receive the payout:</p>
+        <div class="info-box">
+            <h4>Option A - LOUIS CALTEN (ICICI Bank, India):</h4>
+            <ul>
+                <li>Account: 029905003783</li>
+                <li>SWIFT: ICICINBBXXX</li>
+                <li>Bank: ICICI Bank, India</li>
+            </ul>
+            <h4>Option B - LOUIS CALTEN (US Account):</h4>
+            <ul>
+                <li>Account: 029905003783</li>
+                <li>Routing: 021000021</li>
+                <li>Bank: Chase Manhattan, USA</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>📧 Template Email to Sender</h2>
+        <div class="code">
+Hello,
+
+We are processing your payout request but need additional information to complete the transfer.
+
+Current Status:
+- Ledger Balance: $52,257.34 (SYSTEM-FUNDING-USD)
+- Wise Balance: $0.00 (Balance ID: 162254154)
+
+Issue:
+The ledger shows funds, but Wise API shows $0.00. This is why payouts are failing.
+
+Required Information:
+1. Sender's bank transfer details (name, bank, account, reference)
+2. Date of the transfer to Wise
+3. Reference ID of the pending fund upload
+4. Confirm which LOUIS CALTEN account should receive the payout:
+   - ICICI Bank India (SWIFT: ICICINBBXXX)
+   - US Chase Bank (Routing: 021000021)
+
+Wise Funding Details:
+Account: PRIMESTACK TECHNOLOGIES LLC
+Routing: 084009519
+Account: 343612919064346
+Address: 108 W 13th St, Wilmington, DE, 19801, USA
+
+Please provide the above information so we can complete your payout.
+
+Best regards,
+PrimeStack Support
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>📞 Contact Information</h2>
+        <p><strong>Platform:</strong> PrimeStack Asset Gateway</p>
+        <p><strong>Account:</strong> PRIMESTACK TECHNOLOGIES LLC</p>
+        <p><strong>Wise Profile ID:</strong> 94913186</p>
+        <p><strong>Wise Balance ID:</strong> 162254154</p>
+        <p><strong>Terminal ID:</strong> EP022162</p>
+        <p><strong>Merchant ID:</strong> 100000000036000</p>
+        <p><strong>MSN:</strong> PSM-4AA182A2</p>
+        <p><strong>Email:</strong> info@primestacktechnologies.com</p>
+        <p><strong>Phone:</strong> (628) 207-5215</p>
+        <p><strong>Address:</strong> 1500 N Grant St, Ste N, Denver, CO 80203, USA</p>
+    </div>
+
+    <div class="section">
+        <h2>📋 Summary Checklist</h2>
+        <div class="info-box">
+            <h4>Before Payout Can Complete:</h4>
+            <ul>
+                <li>[ ] Fund Wise balance ID 162254154 with USD</li>
+                <li>[ ] Confirm pending fund upload reference ID</li>
+                <li>[ ] Verify payout destination account</li>
+                <li>[ ] Provide sender's bank transfer details</li>
+                <li>[ ] Confirm T2T transfer details (if applicable)</li>
+            </ul>
+        </div>
+        <p style="margin-top: 15px; font-style: italic; color: #64748b;">
+            Once you provide the required information and fund the Wise balance, we will process your payout immediately.
+        </p>
+    </div>
+
+    <div class="section" style="text-align: center; background: #f8fafc;">
+        <h2>❓ Questions?</h2>
+        <p>Email: <a href="mailto:info@primestacktechnologies.com">info@primestacktechnologies.com</a></p>
+        <p>Phone: (628) 207-5215</p>
+        <p>Address: 1500 N Grant St, Ste N, Denver, CO 80203, USA</p>
+    </div>
+
+    <div class="footer">
+        <p>PrimeStack Asset Gateway - Payment Switch Platform</p>
+        <p>This document explains the requirements to process your payout. Please provide the requested information to complete your transaction.</p>
+        <p>Generated automatically by PrimeStack System</p>
+    </div>
+</body>
+</html>

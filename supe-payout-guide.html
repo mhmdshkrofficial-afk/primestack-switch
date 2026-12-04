@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrimeStack - SUPE Payout Tutorial</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 900px; margin: 0 auto; padding: 40px; background: #f5f5f5; }
+        .header { text-align: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 3px solid #2563eb; }
+        .header h1 { color: #1e293b; margin: 0; font-size: 32px; }
+        .tutorial-step { background: white; padding: 25px; margin-bottom: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .tutorial-step h2 { color: #1e293b; font-size: 22px; margin-top: 0; border-left: 4px solid #2563eb; padding-left: 12px; }
+        .step-number { display: inline-block; width: 40px; height: 40px; background: #2563eb; color: white; border-radius: 50%; text-align: center; line-height: 40px; font-weight: bold; font-size: 18px; margin-right: 15px; }
+        .step-header { display: flex; align-items: center; margin-bottom: 20px; }
+        .info-box { background: #f0f9ff; border: 1px solid #bae6fd; padding: 15px; border-radius: 6px; margin: 15px 0; }
+        .info-box h4 { margin: 0 0 10px 0; color: #0369a1; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f8fafc; font-weight: 600; color: #334155; }
+        .highlight { background: #fef3c7; padding: 3px 8px; border-radius: 4px; font-weight: 600; color: #92400e; }
+        .status { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+        .status.pending { background: #fef3c7; color: #92400e; }
+        .status.credited { background: #dcfce7; color: #166534; }
+        .status.empty { background: #fee2e2; color: #991b1b; }
+        .warning { background: #fff1f2; border: 1px solid #fda4af; padding: 15px; border-radius: 6px; margin: 15px 0; }
+        .warning h4 { margin: 0 0 8px 0; color: #9f1239; }
+        .credentials-box { background: #f8fafc; border: 2px solid #3b82f6; padding: 20px; border-radius: 8px; margin: 15px 0; }
+        .credentials-box h3 { color: #1e40af; margin-top: 0; }
+        .code { background: #1e1e1e; color: #d4d4d4; padding: 12px; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; margin: 10px 0; }
+        .footer { text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #cbd5e1; color: #64748b; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📋 SUPE Payout Tutorial</h1>
+        <p>PrimeStack Asset Gateway - Step-by-Step Instructions</p>
+        <p><strong>Last Updated:</strong> November 30, 2026</p>
+    </div>
+
+    <div class="tutorial-step">
+        <div class="step-header">
+            <span class="step-number">1</span>
+            <h2>Your Platform Credentials</h2>
+        </div>
+        <div class="credentials-box">
+            <h3>Admin Login Credentials</h3>
+            <table>
+                <tr><td><strong>Admin Email</strong></td><td>admin@primestack.io</td></tr>
+                <tr><td><strong>Admin Password</strong></td><td>Admin@2026</td></tr>
+                <tr><td><strong>Admin PIN</strong></td><td>Required (from your account)</td></tr>
+                <tr><td><strong>Merchant ID</strong></td><td>MERCHANT-001</td></tr>
+                <tr><td><strong>HMAC Key ID</strong></td><td>psk_demo_key_001</td></tr>
+                <tr><td><strong>Server URL</strong></td><td>http://localhost:9006</td></tr>
+            </table>
+        </div>
+        <div class="info-box">
+            <h4>Platform Details</h4>
+            <table>
+                <tr><td><strong>Platform Name</strong></td><td>PRIMESTACK TECHNOLOGIES LLC</td></tr>
+                <tr><td><strong>Wise Profile ID</strong></td><td>94913186</td></tr>
+                <tr><td><strong>Terminal ID</strong></td><td>EP022162</td></tr>
+                <tr><td><strong>Merchant ID</strong></td><td>100000000036000</td></tr>
+                <tr><td><strong>MSN</strong></td><td>PSM-4AA182A2</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="tutorial-step">
+        <div class="step-header">
+            <span class="step-number">2</span>
+            <h2>Understanding SUPE Upload Process</h2>
+        </div>
+        <div class="warning">
+            <h4>⚠️ Important: SUPE is a Two-Phase Process</h4>
+            <p><strong>Phase 1 - UPLOAD (PENDING):</strong> You upload a file (pacs.008, JSON, XML). This creates a PENDING record. <strong>The ledger is NOT touched yet.</strong></p>
+            <p><strong>Phase 2 - CONFIRMATION (CREDITED):</strong> The bank confirms the funds settled (via Wise webhook, camt.054, or pacs.002). <strong>Only then</strong> does the ledger get credited.</p>
+        </div>
+        <div class="info-box">
+            <h4>Current Status - Your Uploads</h4>
+            <table>
+                <tr><td><strong>Upload</strong></td><td>Status</td><td>Amount</td><td>Journal</td></tr>
+                <tr><td>SUPE-DA03DD8501C4FBD027F284462AC407F4</td><td><span class="status credited">CREDITED</span></td><td>$50,000.00</td><td> Posted to ledger</td></tr>
+                <tr><td>INB-E426F63338A33E1CCDC4C24A66FD40FE</td><td><span class="status credited">CREDITED</span></td><td>$12.34</td><td> Posted to ledger</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="tutorial-step">
+        <div class="step-header">
+            <span class="step-number">3</span>
+            <h2>What You Need to Do Now</h2>
+        </div>
+        <div class="info-box">
+            <h4>Step 1: Upload Your JSON/XML File to SUPE</h4>
+            <p>Send your pacs.008 or JSON file to the SUPE endpoint.</p>
+            <div class="code">
+POST /supe/ingest
+Headers:
+  X-PrimeStack-Key-Id: psk_demo_key_001
+  X-PrimeStack-Signature: [HMAC-SHA256]
+  X-Checksum-SHA256: [SHA256]
+
+Body: [your pacs.008 XML or JSON]
+            </div>
+            <p><strong>Response:</strong> Status 200 with message "Payment recorded as PENDING"</p>
+        </div>
+        <div class="info-box">
+            <h4>Step 2: Send Actual Bank Transfer to Wise</h4>
+            <p>After uploading, you MUST send the actual funds to Wise.</p>
+            <table>
+                <tr><td><strong>Account Name</strong></td><td>PRIMESTACK TECHNOLOGIES LLC</td></tr>
+                <tr><td><strong>Bank</strong></td><td>Column Bank (Wise partner)</td></tr>
+                <tr><td><strong>Routing</strong></td><td>084009519</td></tr>
+                <tr><td><strong>Account</strong></td><td>343612919064346</td></tr>
+                <tr><td><strong>Wise Balance ID</strong></td><td>162254154</td></tr>
+            </table>
+            <p><strong>Reference:</strong> Use the same EndToEndId from your upload</p>
+        </div>
+        <div class="info-box">
+            <h4>Step 3: Wait for Wise Webhook</h4>
+            <p>When Wise receives the funds, they'll send a webhook to:</p>
+            <p><code>WISE_WEBHOOK_URL</code> (must be configured in your environment)</p>
+            <p>The webhook confirms the credit and credits your ledger.</p>
+        </div>
+    </div>
+
+    <div class="tutorial-step">
+        <div class="step-header">
+            <span class="step-number">4</span>
+            <h2>Payout Instructions</h2>
+        </div>
+        <div class="info-box">
+            <h4>Recipient Details (LOUIS CALTEN)</h4>
+            <table>
+                <tr><td><strong>Account Holder</strong></td><td>LOUIS CALTEN INTERNATIONAL LLP</td></tr>
+                <tr><td><strong>Bank</strong></td><td>Community Federal Savings Bank</td></tr>
+                <tr><td><strong>Fedwire Routing</strong></td><td>026073008</td></tr>
+                <tr><td><strong>Account</strong></td><td>8335373337</td></tr>
+                <tr><td><strong>Address</strong></td><td>5 Penn Plaza, 14th Floor, New York, NY 10001, USA</td></tr>
+            </table>
+        </div>
+        <div class="info-box">
+            <h4>How to Execute Payout</h4>
+            <ol>
+                <li>Log in to <code>http://localhost:9006</code> with admin credentials</li>
+                <li>Navigate to <strong>Transfers → Create Transfer</strong></li>
+                <li>Fill in:
+                    <ul>
+                        <li>Source: SYSTEM-FUNDING-USD</li>
+                        <li>Destination: External Bank</li>
+                        <li>Amount: $1.00 USD</li>
+                        <li>Bank: Community Federal Savings Bank</li>
+                        <li>Routing: 026073008</li>
+                        <li>Account: 8335373337</li>
+                        <li>Account Holder: LOUIS CALTEN INTERNATIONAL LLP</li>
+                    </ul>
+                </li>
+                <li>Click <strong>Submit</strong></li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="tutorial-step">
+        <div class="step-header">
+            <span class="step-number">5</span>
+            <h2>Quick Reference</h2>
+        </div>
+        <div class="credentials-box">
+            <table>
+                <tr><td><strong>Admin Login</strong></td><td>admin@primestack.io / Admin@2026</td></tr>
+                <tr><td><strong>Wise Balance ID</strong></td><td>162254154</td></tr>
+                <tr><td><strong>Wise Profile</strong></td><td>94913186</td></tr>
+                <tr><td><strong>Terminal</strong></td><td>EP022162</td></tr>
+                <tr><td><strong>Server IPs</strong></td><td>217.165.19.223</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="tutorial-step" style="text-align: center; background: #f8fafc;">
+        <h2>✅ Summary</h2>
+        <p><strong>Phase 1: Upload</strong> - Send your JSON/XML to SUPE endpoint</p>
+        <p><strong>Phase 2: Fund</strong> - Send actual money to Wise (Balance ID: 162254154)</p>
+        <p><strong>Phase 3: Confirm</strong> - Wait for Wise webhook to credit ledger</p>
+        <p><strong>Phase 4: Payout</strong> - Execute payout from ledger to LOUIS CALTEN</p>
+    </div>
+
+    <div class="footer">
+        <p>PrimeStack Asset Gateway - Payment Switch Platform</p>
+        <p>Email: info@primestacktechnologies.com | Phone: (628) 207-5215</p>
+    </div>
+</body>
+</html>
