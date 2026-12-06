@@ -4,50 +4,71 @@ title PrimeStack Switch - Shutdown
 color 0C
 
 REM ============================================================
-REM  PrimeStack Switch - shutdown
+REM  PrimeStack Switch - graceful shutdown
 REM
-REM  Stops the local platform, the microservices stack and the
-REM  host infrastructure. Docker volumes (your data) are always
-REM  preserved. The build cache is also kept so the next start is
-REM  fast - pass "prune" to also reclaim image/network space.
+REM  Stops:
+REM    - API server on port 9009
+REM    - Dashboard on port 9005
+REM    - PostgreSQL and Redis Docker containers
 REM
-REM  Usage:  stop-primestack.bat           (keep cache - fast restart)
-REM          stop-primestack.bat prune     (also prune Docker cache)
+REM  Data volumes are always preserved.
+REM
+REM  Usage:
+REM    stop-primestack.bat          (keep Docker volumes - fast restart)
+REM    stop-primestack.bat prune    (also prune Docker cache + images)
 REM ============================================================
 
 echo.
-echo  ================================================================
-echo  Stopping PrimeStack Switch...
-echo  ================================================================
+echo  ============================================================
+echo   Stopping PrimeStack Switch...
+echo  ============================================================
 echo.
 
-echo  Stopping the PrimeStack website, dashboards, and API...
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$targets = @(@{Port=9004; Pattern='start-public-site\.js'}, @{Port=9005; Pattern='start-dashboard\.js'}, @{Port=9006; Pattern='start-dashboard\.js'}, @{Port=9009; Pattern='start-platform\.mjs'}); foreach ($target in $targets) { $listeners = Get-NetTCPConnection -LocalPort $target.Port -State Listen -ErrorAction SilentlyContinue; foreach ($listener in $listeners) { $process = Get-CimInstance Win32_Process -Filter ('ProcessId = ' + $listener.OwningProcess); if ($process -and $process.CommandLine -match $target.Pattern) { Stop-Process -Id $listener.OwningProcess -Force; Write-Output ('  PrimeStack service stopped on port ' + $target.Port) } } }"
+REM Stop API server (port 9009)
+echo   Stopping API server (port 9009)...
+for /f "tokens=5" %%a in ('netstat -aon ^| findstr ":9009 " ^| findstr "LISTENING" 2^>nul') do (
+    echo     Stopping PID %%a
+    taskkill /F /PID %%a >nul 2>&1
+)
+echo   OK.
+
+REM Stop Dashboard (port 9005)
+echo   Stopping Dashboard (port 9005)...
+for /f "tokens=5" %%a in ('netstat -aon ^| findstr ":9005 " ^| findstr "LISTENING" 2^>nul') do (
+    echo     Stopping PID %%a
+    taskkill /F /PID %%a >nul 2>&1
+)
+echo   OK.
+
+REM Stop any tsx/node processes by window title
+echo   Clearing any remaining platform windows...
+taskkill /F /FI "WINDOWTITLE eq PrimeStack API :9009" >nul 2>&1
+taskkill /F /FI "WINDOWTITLE eq PrimeStack Dashboard :9005" >nul 2>&1
+taskkill /F /FI "WINDOWTITLE eq PrimeStack Platform" >nul 2>&1
+echo   OK.
 echo.
 
-echo  Stopping microservices...
-cd /d "%~dp0services"
-docker compose down 2>nul
-echo  OK: Services stopped
-
-echo.
-echo  Stopping infrastructure...
+REM Stop Docker containers
+echo   Stopping infrastructure (PostgreSQL + Redis)...
 cd /d "%~dp0"
-docker compose down 2>nul
-echo  OK: Infrastructure stopped
-
+docker compose down >nul 2>&1
+echo   OK: Docker containers stopped. Volumes preserved.
 echo.
+
 if /i "%~1"=="prune" (
-    echo  Reclaiming unused Docker resources ^(build cache, networks^)...
-    docker system prune -f 2>nul
+    echo   Pruning unused Docker resources...
+    docker system prune -f >nul 2>&1
+    echo   OK: Docker cache cleared.
+    echo.
 ) else (
-    echo  Keeping the Docker build cache so the next start is fast.
-    echo  ^(run "stop-primestack.bat prune" to reclaim that space^)
+    echo   Docker build cache kept. Run "stop-primestack.bat prune" to clear it.
+    echo.
 )
 
+echo  ============================================================
+echo   PrimeStack Switch stopped. Data is safe.
 echo.
-echo  ================================================================
-echo  All PrimeStack services stopped. Your data volumes are intact.
-echo  ================================================================
+echo   To restart:  start-primestack.bat
+echo  ============================================================
 echo.
 pause
