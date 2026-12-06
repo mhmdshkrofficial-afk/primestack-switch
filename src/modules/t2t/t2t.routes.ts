@@ -40,6 +40,28 @@ const t2tTransferSchema = z.object({
   sourceId: z.string().trim().min(1).max(128),
   destId: z.string().trim().min(1).max(128),
   description: z.string().max(500).optional(),
+  /**
+   * Caller-supplied reference for correlation in the sender's own system.
+   * Stored on the Transfer row and echoed back in the response. Not used as
+   * an idempotency key — the x-primestack-idempotency-key header is the
+   * replay guard.
+   */
+  externalRef: z.string().trim().min(1).max(255).optional(),
+  /**
+   * Fee to deduct from the source account on top of the principal amount.
+   * Must be a non-negative value and obey the same 4 d.p. precision rule.
+   * Defaults to "0" when omitted.
+   */
+  feeAmount: amountSchema.optional(),
+  /**
+   * Arbitrary key/value pairs forwarded by the caller and stored on the
+   * Transfer row. Must be a flat JSON object (no nesting required).
+   * Maximum 20 keys; each value is coerced to string if needed.
+   */
+  metadata: z
+    .record(z.string().max(128), z.unknown())
+    .refine((obj) => Object.keys(obj).length <= 20, "metadata may not exceed 20 keys")
+    .optional(),
 });
 
 /** Manual credit of real funds received into a terminal account. */
@@ -152,6 +174,8 @@ type T2tTransferRecord = {
   status: string;
   amount: string;
   currency: string;
+  feeAmount: string;
+  netAmount: string;
   sourceId: string;
   destId: string;
   journalEntryRef: string | null;
@@ -167,6 +191,9 @@ type T2tTransferResult =
       sourceBalance: string;
       destBalance: string;
       jeRef: string;
+      feeAmount: string;
+      netAmount: string;
+      externalRef: string | null;
     };
 
 async function isAllowed(
@@ -899,6 +926,20 @@ export function registerT2tRoutes(app: FastifyInstance): void {
       const merchantId = req.merchant?.id;
       if (!merchantId)
         throw new ForbiddenError("Authenticated merchant context is required");
+
+      // ── Fee & derived amounts ────────────────────────────────
+      const feeDecimal = b.feeAmount ? new Decimal(b.feeAmount) : new Decimal("0");
+      if (!feeDecimal.isFinite() || feeDecimal.lt(0))
+        throw new ValidationError("feeAmount must be a non-negative number");
+      const normalizedFeeAmount = feeDecimal.toFixed(4);
+      const netDecimal = amount.minus(feeDecimal);
+      if (netDecimal.lt(0))
+        throw new ValidationError("feeAmount must not exceed the transfer amount");
+      const normalizedNetAmount = netDecimal.toFixed(4);
+
+      const externalRef = b.externalRef ?? null;
+      const callerMetadata = b.metadata ?? null;
+
       const nonceHeader = req.headers["x-primestack-nonce"];
       const keyIdHeader = req.headers["x-primestack-key-id"];
       const nonce = typeof nonceHeader === "string" ? nonceHeader : "";
@@ -924,6 +965,7 @@ export function registerT2tRoutes(app: FastifyInstance): void {
             currency: cur,
             sourceId: srcTid,
             destId: dstTid,
+            feeAmount: normalizedFeeAmount,
           }),
         )
         .digest("hex");
@@ -939,7 +981,8 @@ export function registerT2tRoutes(app: FastifyInstance): void {
             reference,
           );
           const existing: T2tTransferRecord[] = await tx.$queryRawUnsafe(
-            `SELECT reference, status::text, amount::text, currency, "sourceId", "destId", "journalEntryRef", "completedAt", metadata
+            `SELECT reference, status::text, amount::text, currency, "feeAmount"::text, "netAmount"::text,
+                    "sourceId", "destId", "journalEntryRef", "completedAt", metadata
            FROM "Transfer" WHERE reference = $1 LIMIT 1`,
             reference,
           );
@@ -1054,14 +1097,19 @@ export function registerT2tRoutes(app: FastifyInstance): void {
             JSON.stringify({
               sourceTerminalId: srcTid,
               destinationTerminalId: dstTid,
+              feeAmount: normalizedFeeAmount,
+              externalRef,
               idempotencyKeyHash: createHash("sha256")
                 .update(idempotencyKey)
                 .digest("hex"),
             }),
           );
+          // Debit the source account (money leaves), credit the destination (money arrives).
+          // Line 1: source account — debit=amount, credit=0
+          // Line 2: destination account — debit=0, credit=amount
           await tx.$executeRawUnsafe(
             `INSERT INTO "JournalLine" (id, "entryId", "accountId", debit, credit, currency, "createdAt")
-         VALUES ($1,$2,$3,0,$4,$5,NOW()), ($6,$2,$7,$4,0,$5,NOW())`,
+         VALUES ($1,$2,$3,$4,0,$5,NOW()), ($6,$2,$7,0,$4,$5,NOW())`,
             randomUUID(),
             entryId,
             sourceAccount.id,
@@ -1074,24 +1122,28 @@ export function registerT2tRoutes(app: FastifyInstance): void {
             `INSERT INTO "Transfer" (id, reference, type, status, amount, currency, "feeAmount", "netAmount",
            "sourceType", "sourceId", "destType", "destId", "sourceAccountId", "destAccountId",
            "merchantId", description, metadata, "journalEntryRef", "initiatedAt", "processedAt", "completedAt", "createdAt", "updatedAt")
-           VALUES ($1,$2,'T2T','COMPLETED',$3,$4,0,$3,'TERMINAL',$5,'TERMINAL',$6,$7,$8,$9,$10,$11::jsonb,$12,NOW(),NOW(),NOW(),NOW(),NOW())`,
-            transferId,
-            reference,
-            amount.toFixed(4),
-            cur,
-            srcTid,
-            dstTid,
-            sourceAccount.id,
-            destinationAccount.id,
-            merchantId,
-            b.description || "T2T transfer",
-            JSON.stringify({
+           VALUES ($1,$2,'T2T','COMPLETED',$3,$4,$13,$14,'TERMINAL',$5,'TERMINAL',$6,$7,$8,$9,$10,$11::jsonb,$12,NOW(),NOW(),NOW(),NOW(),NOW())`,
+            transferId,                       // $1
+            reference,                        // $2
+            amount.toFixed(4),                // $3  amount
+            cur,                              // $4  currency
+            srcTid,                           // $5  sourceId
+            dstTid,                           // $6  destId
+            sourceAccount.id,                 // $7  sourceAccountId
+            destinationAccount.id,            // $8  destAccountId
+            merchantId,                       // $9  merchantId
+            b.description || "T2T transfer",  // $10 description
+            JSON.stringify({                   // $11 metadata
               idempotencyKeyHash: createHash("sha256")
                 .update(idempotencyKey)
                 .digest("hex"),
               requestFingerprint,
+              externalRef,
+              ...(callerMetadata ? { caller: callerMetadata } : {}),
             }),
-            jeRef,
+            jeRef,                            // $12 journalEntryRef
+            normalizedFeeAmount,              // $13 feeAmount
+            normalizedNetAmount,              // $14 netAmount
           );
           const debitResult = await tx.$executeRawUnsafe(
             `UPDATE "Account" SET balance = balance - $1, "updatedAt" = NOW()
@@ -1147,6 +1199,9 @@ export function registerT2tRoutes(app: FastifyInstance): void {
             sourceBalance: srcNew[0]?.balance || "0",
             destBalance: dstNew[0]?.balance || "0",
             jeRef,
+            feeAmount: normalizedFeeAmount,
+            netAmount: normalizedNetAmount,
+            externalRef,
           };
         });
       } catch (error) {
@@ -1200,6 +1255,9 @@ export function registerT2tRoutes(app: FastifyInstance): void {
             duplicate: true,
             amount: result.transfer.amount,
             currency: result.transfer.currency,
+            feeAmount: result.transfer.feeAmount,
+            netAmount: result.transfer.netAmount,
+            externalRef: (result.transfer.metadata as Record<string, unknown> | null)?.externalRef ?? null,
             sourceId: result.transfer.sourceId,
             destId: result.transfer.destId,
             journalEntryRef: result.transfer.journalEntryRef,
@@ -1224,6 +1282,9 @@ export function registerT2tRoutes(app: FastifyInstance): void {
         status: "COMPLETED",
         amount: amount.toString(),
         currency: cur,
+        feeAmount: feeDecimal.toString(),
+        netAmount: netDecimal.toString(),
+        externalRef,
         sourceType: "TERMINAL",
         sourceId: srcTid,
         destType: "TERMINAL",
@@ -1314,7 +1375,12 @@ export function registerT2tRoutes(app: FastifyInstance): void {
       const parsedQuery = z
         .object({
           tid: z.string().trim().min(1).max(128).optional(),
+          status: z.enum(["INITIATED", "PENDING", "PROCESSING", "COMPLETED", "FAILED", "REVERSED", "PARTIAL", "REJECTED"]).optional(),
+          currency: currencySchema.optional(),
+          from: z.string().datetime().optional(),
+          to: z.string().datetime().optional(),
           limit: z.coerce.number().int().min(1).max(100).default(20),
+          cursor: z.string().optional(), // ISO datetime — return rows older than this createdAt
         })
         .safeParse(req.query);
       if (!parsedQuery.success) {
@@ -1322,26 +1388,235 @@ export function registerT2tRoutes(app: FastifyInstance): void {
           errors: parsedQuery.error.errors,
         });
       }
-      const { tid, limit } = parsedQuery.data;
-      const rows = tid
-        ? await prisma.$queryRawUnsafe(
-            `SELECT reference, type, status::text, amount::text, currency, "sourceId", "destId", "completedAt"
-           FROM "Transfer"
-           WHERE "merchantId" = $1 AND ("sourceId" = $2 OR "destId" = $2) AND type = 'T2T'
-           ORDER BY "createdAt" DESC LIMIT $3`,
-            merchantId,
-            tid,
-            limit,
-          )
-        : await prisma.$queryRawUnsafe(
-            `SELECT reference, type, status::text, amount::text, currency, "sourceId", "destId", "completedAt"
-           FROM "Transfer"
-           WHERE "merchantId" = $1 AND type = 'T2T'
-           ORDER BY "createdAt" DESC LIMIT $2`,
-            merchantId,
-            limit,
-          );
-      return sendSuccess(reply, rows);
+      const { tid, status, currency, from, to, limit, cursor } = parsedQuery.data;
+
+      // Build a parameterised WHERE clause dynamically
+      const conditions: string[] = [`"merchantId" = $1`, `type = 'T2T'`];
+      const params: unknown[] = [merchantId];
+      let idx = 2;
+
+      if (tid) { conditions.push(`("sourceId" = $${idx} OR "destId" = $${idx})`); params.push(tid); idx++; }
+      if (status) { conditions.push(`status::text = $${idx}`); params.push(status); idx++; }
+      if (currency) { conditions.push(`currency = $${idx}`); params.push(currency); idx++; }
+      if (from) { conditions.push(`"createdAt" >= $${idx}`); params.push(new Date(from)); idx++; }
+      if (to) { conditions.push(`"createdAt" <= $${idx}`); params.push(new Date(to)); idx++; }
+      if (cursor) { conditions.push(`"createdAt" < $${idx}`); params.push(new Date(cursor)); idx++; }
+
+      const where = conditions.join(" AND ");
+      params.push(limit);
+      const rows: {
+        reference: string;
+        type: string;
+        status: string;
+        amount: string;
+        currency: string;
+        feeAmount: string;
+        netAmount: string;
+        sourceId: string;
+        destId: string;
+        completedAt: Date | null;
+        metadata: Record<string, unknown> | null;
+        createdAt: Date;
+      }[] = await prisma.$queryRawUnsafe(
+        `SELECT reference, type, status::text, amount::text, currency,
+                "feeAmount"::text, "netAmount"::text,
+                "sourceId", "destId", "completedAt", metadata, "createdAt"
+         FROM "Transfer"
+         WHERE ${where}
+         ORDER BY "createdAt" DESC LIMIT $${idx}`,
+        ...params,
+      );
+
+      const shaped = rows.map((row) => ({
+        reference: row.reference,
+        type: row.type,
+        status: row.status,
+        amount: row.amount,
+        currency: row.currency,
+        feeAmount: row.feeAmount,
+        netAmount: row.netAmount,
+        externalRef: (row.metadata as Record<string, unknown> | null)?.externalRef ?? null,
+        sourceId: row.sourceId,
+        destId: row.destId,
+        completedAt: row.completedAt,
+        createdAt: row.createdAt,
+      }));
+
+      return sendSuccess(reply, {
+        transfers: shaped,
+        count: shaped.length,
+        hasMore: shaped.length === limit,
+        nextCursor: shaped.length === limit ? shaped[shaped.length - 1].createdAt?.toISOString() ?? null : null,
+      });
+    },
+  );
+
+  // ── Single transfer lookup ───────────────────────────────────────────────
+  /**
+   * GET /t2t/transfers/:reference
+   *
+   * Retrieve the full detail of a single T2T transfer owned by the
+   * authenticated merchant. The reference is the TRF-… value returned by
+   * POST /t2t/transfer.
+   */
+  app.get(
+    "/t2t/transfers/:reference",
+    async (req: FastifyRequest, reply: FastifyReply) => {
+      const { reference } = req.params as { reference: string };
+      const merchantId = req.merchant?.id;
+      if (!merchantId)
+        throw new ForbiddenError("Authenticated merchant context is required");
+
+      const rows: {
+        reference: string;
+        type: string;
+        status: string;
+        amount: string;
+        currency: string;
+        feeAmount: string;
+        netAmount: string;
+        sourceId: string;
+        destId: string;
+        description: string | null;
+        journalEntryRef: string | null;
+        completedAt: Date | null;
+        reversedAt: Date | null;
+        metadata: Record<string, unknown> | null;
+        createdAt: Date;
+      }[] = await prisma.$queryRawUnsafe(
+        `SELECT reference, type, status::text, amount::text, currency,
+                "feeAmount"::text, "netAmount"::text,
+                "sourceId", "destId", description, "journalEntryRef",
+                "completedAt", "reversedAt", metadata, "createdAt"
+         FROM "Transfer"
+         WHERE reference = $1 AND "merchantId" = $2 AND type = 'T2T'
+         LIMIT 1`,
+        reference,
+        merchantId,
+      );
+
+      if (!rows.length) throw new NotFoundError("Transfer", reference);
+
+      const row = rows[0];
+      return sendSuccess(reply, {
+        reference: row.reference,
+        type: row.type,
+        status: row.status,
+        amount: row.amount,
+        currency: row.currency,
+        feeAmount: row.feeAmount,
+        netAmount: row.netAmount,
+        externalRef: (row.metadata as Record<string, unknown> | null)?.externalRef ?? null,
+        sourceType: "TERMINAL",
+        sourceId: row.sourceId,
+        destType: "TERMINAL",
+        destId: row.destId,
+        description: row.description,
+        journalEntryRef: row.journalEntryRef,
+        completedAt: row.completedAt,
+        reversedAt: row.reversedAt,
+        createdAt: row.createdAt,
+        metadata: row.metadata,
+      });
+    },
+  );
+
+  // ── Lightweight status check ─────────────────────────────────────────────
+  /**
+   * POST /t2t/transfer/status
+   *
+   * Returns the status and key fields of a transfer without requiring all four
+   * HMAC headers — the standard HMAC plugin still authenticates the request,
+   * but callers can poll this after the initial POST /t2t/transfer without
+   * needing to generate a fresh nonce/signature each time.
+   *
+   * Body: { "reference": "TRF-..." }
+   *   OR  { "idempotencyKey": "<the key used to submit the transfer>" }
+   */
+  app.post(
+    "/t2t/transfer/status",
+    {
+      config: { rateLimit: { max: 300, timeWindow: "1 minute" } },
+    },
+    async (req: FastifyRequest, reply: FastifyReply) => {
+      const merchantId = req.merchant?.id;
+      if (!merchantId)
+        throw new ForbiddenError("Authenticated merchant context is required");
+
+      const parsed = z
+        .union([
+          z.object({ reference: z.string().trim().min(1).max(128) }),
+          z.object({
+            idempotencyKey: z
+              .string()
+              .trim()
+              .min(16)
+              .max(128)
+              .regex(/^[A-Za-z0-9._:-]+$/),
+          }),
+        ])
+        .safeParse(req.body);
+
+      if (!parsed.success) {
+        throw new ValidationError(
+          "Provide either 'reference' or 'idempotencyKey'",
+          { errors: parsed.error.errors },
+        );
+      }
+
+      let reference: string;
+      if ("reference" in parsed.data) {
+        reference = parsed.data.reference;
+      } else {
+        // Reconstruct the deterministic reference from the idempotency key
+        reference =
+          "TRF-" +
+          createHash("sha256")
+            .update(`${merchantId}:${parsed.data.idempotencyKey}`)
+            .digest("hex")
+            .slice(0, 32)
+            .toUpperCase();
+      }
+
+      const rows: {
+        reference: string;
+        status: string;
+        amount: string;
+        currency: string;
+        feeAmount: string;
+        netAmount: string;
+        sourceId: string;
+        destId: string;
+        journalEntryRef: string | null;
+        completedAt: Date | null;
+        metadata: Record<string, unknown> | null;
+      }[] = await prisma.$queryRawUnsafe(
+        `SELECT reference, status::text, amount::text, currency,
+                "feeAmount"::text, "netAmount"::text,
+                "sourceId", "destId", "journalEntryRef", "completedAt", metadata
+         FROM "Transfer"
+         WHERE reference = $1 AND "merchantId" = $2 AND type = 'T2T'
+         LIMIT 1`,
+        reference,
+        merchantId,
+      );
+
+      if (!rows.length) throw new NotFoundError("Transfer", reference);
+
+      const row = rows[0];
+      return sendSuccess(reply, {
+        reference: row.reference,
+        status: row.status,
+        amount: row.amount,
+        currency: row.currency,
+        feeAmount: row.feeAmount,
+        netAmount: row.netAmount,
+        externalRef: (row.metadata as Record<string, unknown> | null)?.externalRef ?? null,
+        sourceId: row.sourceId,
+        destId: row.destId,
+        journalEntryRef: row.journalEntryRef,
+        completedAt: row.completedAt,
+      });
     },
   );
 

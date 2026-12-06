@@ -9,6 +9,7 @@ import {
   type PublicWebhookSubscription,
   type WebhookDeliveryStatus,
   type WebhookEventName,
+  type WiseBulkSettlementWebhookPayload,
 } from "./webhooks.types.js";
 
 /** Header carrying the signature: `t=<unix>,v1=<hex hmac of "t.body">`. */
@@ -220,6 +221,45 @@ export class WebhookService {
     }
 
     return { eventId, eventName: event.eventName, matched: subscriptions.length, delivered, failed };
+  }
+
+  /** Handle incoming Wise bulk settlement webhook (external webhook) */
+  async handleWiseBulkSettlementWebhook(payload: WiseBulkSettlementWebhookPayload): Promise<{ status: "ok" }> {
+    const { schema_version, event_type, data } = payload;
+
+    // Validate schema version (require 4.0.0)
+    if (schema_version !== "4.0.0") {
+      logger.warn({ schema_version }, "Wise bulk settlement webhook using deprecated schema version");
+    }
+
+    // Extract relevant data
+    const { resource } = data;
+    const { settlement_reference, source_currency, source_amount, target_amount, amount_matched } = resource;
+
+    logger.info(
+      {
+        settlement_reference,
+        source_currency,
+        source_amount,
+        target_amount,
+        amount_matched,
+      },
+      "Wise bulk settlement payment received",
+    );
+
+    // Dispatch internal event to trigger reconciliation
+    await this.dispatch({
+      eventName: "WISE_BULK_SETTLEMENT_PAYMENT_RECEIVED" as WebhookEventName,
+      reference: settlement_reference,
+      payload: {
+        schema_version,
+        event_type,
+        resource,
+        occurred_at: data.occurred_at,
+      },
+    });
+
+    return { status: "ok" };
   }
 
   /** Attempt (or re-attempt) one delivery. */

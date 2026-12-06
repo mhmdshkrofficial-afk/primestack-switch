@@ -1397,8 +1397,26 @@ model RiskScore {
 }
 
 // ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
-// TREASURY ΓÇö FLOAT, LIQUIDITY, RESERVES
+// TREASURY ΓÇö CONNECTION CONFIG, FLOAT, LIQUIDITY, RESERVES
 // ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+/// Stores the external treasury/banking API connection credentials.
+/// Only one active connection is kept (singleton row identified by name).
+/// secretKey and apiKey are stored AES-256-GCM encrypted (same scheme as S2S).
+model TreasuryConnection {
+  id           String   @id @default(uuid())
+  name         String   @unique // logical name, e.g. "primary"
+  endpointUrl  String   // HTTPS base URL of the treasury API
+  apiKey       String   // encrypted API key / access token
+  secretKey    String   // encrypted signing secret
+  publicKey    String?  @db.Text // PEM public key for response verification (optional)
+  status       String   @default("ACTIVE") // ACTIVE | DISABLED
+  metadata     Json?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([status])
+}
 
 model FloatAccount {
   id          String   @id @default(uuid())

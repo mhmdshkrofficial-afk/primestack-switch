@@ -4,7 +4,7 @@ import { getWiseBalance } from "./wise-virtual-account.js";
 import { prisma } from "../../core/database.js";
 import { ValidationError } from "../../core/errors.js";
 import { Decimal } from "../../core/decimal.js";
-import "../plugins/auth.js";
+import "../../plugins/auth.js";
 
 /**
  * Get the Wise balance for display on the Vault Bank page.

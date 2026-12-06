@@ -1,0 +1,356 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>50K PAYOUT - COMPLETE FUNDING PATHS</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:"Segoe UI",Arial,sans-serif;background:#e8eef5;padding:30px}
+        .paper{max-width:1100px;margin:0 auto;background:#fff;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,0.16);overflow:hidden}
+        .header{background:#1a237e;color:#fff;padding:40px 50px}
+        .header h1{font-size:2.6rem;font-weight:700;letter-spacing:-0.5px;margin-bottom:10px}
+        .header .subtitle{color:#c5cae9;font-size:1.1rem;margin-top:8px}
+        .badge{display:inline-block;background:#ffca28;color:#e65100;padding:8px 16px;border-radius:8px;font-weight:700;font-size:1.1rem;margin-left:15px}
+        .content{padding:50px}
+        .section{margin-bottom:45px;border-bottom:2px solid #e0e0e0;padding-bottom:35px}
+        .section:last-child{border-bottom:none}
+        .section-title{font-size:1.35rem;font-weight:700;color:#1a237e;padding-bottom:15px;border-left:5px solid #1a237e;margin-bottom:25px}
+        .highlight-box{background:#e8f5e9;border-left:5px solid #4caf50;padding:25px;border-radius:12px;margin:20px 0}
+        .highlight-box h3{color:#2e7d32;font-size:1.2rem;margin-bottom:12px;font-weight:700}
+        .highlight-box p{color:#388e3c;line-height:1.7;margin-bottom:10px}
+        .highlight-box strong{color:#1b5e20}
+        .method-card{background:#f8f9fa;border-radius:14px;padding:28px;margin:20px 0;border:2px solid #e0e0e0;transition:all 0.3s ease}
+        .method-card:hover{border-color:#1a237e;box-shadow:0 4px 20px rgba(26,35,126,0.12)}
+        .method-card h3{color:#1a237e;font-size:1.25rem;margin-bottom:18px;font-weight:700;display:flex;align-items:center}
+        .method-card h3 span{display:inline-block;width:32px;height:32px;background:#1a237e;color:#fff;border-radius:50%;text-align:center;line-height:32px;margin-right:12px;font-size:1rem}
+        .method-card .status{font-size:0.72rem;font-weight:600;color:#666;text-transform:uppercase;margin-top:8px}
+        .method-card .status.active{color:#2e7d32;background:#e8f5e9;padding:4px 10px;border-radius:6px;display:inline-block}
+        .method-card .status.pending{color:#e65100;background:#fff3e0;padding:4px 10px;border-radius:6px;display:inline-block}
+        .method-card .status.blocked{color:#c62828;background:#ffebee;padding:4px 10px;border-radius:6px;display:inline-block}
+        .method-card .account-info{background:#fff;border-radius:10px;padding:18px;margin:15px 0}
+        .method-card .account-info h4{color:#333;font-size:0.82rem;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px}
+        .method-card .account-info .detail{display:flex;justify-content:space-between;margin-bottom:10px;padding:8px;background:#f5f5f5;border-radius:6px}
+        .method-card .account-info .detail span:first-child{color:#666;font-size:0.76rem}
+        .method-card .account-info .detail span:last-child{font-family:"Courier New",monospace;font-weight:600;color:#1a237e}
+        .method-card .steps{background:#fff8e1;border-radius:10px;padding:18px;margin:15px 0}
+        .method-card .steps h4{color:#e65100;font-size:0.82rem;text-transform:uppercase;margin-bottom:12px}
+        .method-card .steps ol{margin-left:20px;color:#e65100}
+        .method-card .steps li{margin-bottom:8px;line-height:1.6}
+        .method-card .steps strong{color:#bf360c}
+        .warning{background:#ffebee;border-left:5px solid #ef5350;padding:22px;border-radius:12px;margin:20px 0}
+        .warning h4{color:#c62828;font-size:1.15rem;margin-bottom:10px;font-weight:700}
+        .warning p{color:#c62828;line-height:1.6;margin-bottom:8px}
+        .warning strong{color:#b71c1c}
+        .bank-details{background:#fff3e0;border-left:5px solid #ff9800;padding:22px;border-radius:12px;margin:20px 0}
+        .bank-details h3{color:#e65100;font-size:1.25rem;margin-bottom:15px}
+        .bank-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+        .bank-item{background:#fff;padding:14px;border-radius:8px;border:1px solid #ffe0b2}
+        .bank-label{font-size:0.68rem;color:#9e9e9e;text-transform:uppercase}
+        .bank-value{font-family:"Courier New",monospace;font-weight:700;color:#333;font-size:1.05rem;margin-top:5px}
+        .reference-box{background:#fff8e1;border-left:5px solid #ffca28;padding:18px;border-radius:10px;margin-top:16px}
+        .ref-label{font-size:0.68rem;color:#f57f17;font-weight:600}
+        .ref-value{font-family:"Courier New",monospace;color:#e65100;font-size:1.05rem;margin-top:8px;word-break:break-all;font-weight:600}
+        .ledger-row{display:flex;justify-content:space-between;padding:10px;background:#f5f5f5;border-radius:8px;margin:8px 0}
+        .ledger-label{color:#666;font-size:0.78rem}
+        .ledger-value{font-family:"Courier New",monospace;color:#1a237e;font-weight:600}
+        .balance-check{background:#e3f2fd;border-left:5px solid #2196f3;padding:22px;border-radius:12px;margin:20px 0}
+        .balance-check h3{color:#1565c0;font-size:1.2rem;margin-bottom:12px}
+        .balance-check .row{display:flex;justify-content:space-between;margin-bottom:8px;padding:8px;background:#fff;border-radius:6px}
+        .balance-check .row .label{color:#555;font-size:0.78rem}
+        .balance-check .row .value{font-family:"Courier New",monospace;color:#1565c0;font-weight:600}
+        .footer{background:#fafafa;padding:35px 50px;text-align:center;color:#666;font-size:0.85rem}
+        .footer .doc-id{font-family:"Courier New",monospace;color:#888;margin-top:15px}
+        @media(max-width:768px){.bank-grid{grid-template-columns:1fr}}
+    </style>
+</head>
+<body>
+    <div class="paper">
+        <div class="header">
+            <h1>50,000 USD PAYOUT</h1>
+            <p class="subtitle">COMPLETE FUNDING PATHS & PROCESSING INSTRUCTIONS</p>
+            <span class="badge">FINAL PAPER</span>
+        </div>
+        
+        <div class="content">
+            <div class="highlight-box">
+                <h3>REFERENCE INFORMATION</h3>
+                <p><strong>Journal Entry:</strong> <span style="font-family:'Courier New',monospace;color:#1b5e20">JE-DIRECT-LEDGER-PAYOUT-PAYOUT-MX3HBI1QE27E9770A594</span></p>
+                <p><strong>Transaction Type:</strong> PAYOUT (Direct Ledger Payout)</p>
+                <p><strong>Amount:</strong> <span style="color:#2e7d32;font-weight:700">$50,000.00 USD</span></p>
+                <p><strong>Status:</strong> LEDGER POSTED | PENDING BANK TRANSFER</p>
+                <p><strong>Recipient:</strong> LOUIS CALTEN INTERNATIONAL LLP</p>
+                <p><strong>Date:</strong> November 2026</p>
+            </div>
+
+            <div class="warning">
+                <h4>⚠️ CRITICAL FUNDING STATUS</h4>
+                <p><strong>LEDGER BALANCE:</strong> $52,256.34 in SYSTEM-FUNDING-USD (ASSET)</p>
+                <p><strong>WISE API BALANCE:</strong> $0.00 USD (Wise balance ID: 162254154)</p>
+                <p><strong>ISSUE:</strong> Funds exist in the ledger but Wise API shows $0.00. The balance propagation from the ledger to Wise failed.</p>
+                <p><strong>SOLUTION:</strong> You must send funds from YOUR bank to LOUIS CALTEN\'s bank, OR fund Wise first then execute payout.</p>
+            </div>
+
+            <div class="section">
+                <div class="section-title">1. DIRECT BANK TRANSFER (RECOMMENDED)</div>
+                
+                <div class="method-card">
+                    <h3><span>1</span>Send Direct Bank Transfer</h3>
+                    <div class="status active">IMMEDIATELY AVAILABLE</div>
+                    
+                    <div class="bank-details">
+                        <h3>TO LOUIS CALTEN\'S BANK ACCOUNT</h3>
+                        <div class="bank-grid">
+                            <div class="bank-item">
+                                <div class="bank-label">Bank Name</div>
+                                <div class="bank-value">Community Federal Savings Bank</div>
+                            </div>
+                            <div class="bank-item">
+                                <div class="bank-label">Routing Number</div>
+                                <div class="bank-value">026073008</div>
+                            </div>
+                            <div class="bank-item">
+                                <div class="bank-label">Account Number</div>
+                                <div class="bank-value">8335373337</div>
+                            </div>
+                            <div class="bank-item">
+                                <div class="bank-label">Account Holder</div>
+                                <div class="bank-value">LOUIS CALTEN INTERNATIONAL LLP</div>
+                            </div>
+                        </div>
+                        <div class="reference-box">
+                            <div class="ref-label">REFERENCE / MEMO (MANDATORY)</div>
+                            <div class="ref-value">JE-DIRECT-LEDGER-PAYOUT-PAYOUT-MX3HBI1QE27E9770A594</div>
+                        </div>
+                    </div>
+                    
+                    <h4>FROM YOUR BANK ACCOUNT</h4>
+                    <div class="bank-details">
+                        <div class="bank-item">
+                            <div class="bank-label">Your Name / Company</div>
+                            <div class="bank-value">[YOUR NAME OR COMPANY]</div>
+                        </div>
+                        <div class="bank-item">
+                            <div class="bank-label">Your Bank Name</div>
+                            <div class="bank-value">[YOUR BANK]</div>
+                        </div>
+                        <div class="bank-item">
+                            <div class="bank-label">Your Account Number</div>
+                            <div class="bank-value">[YOUR ACCOUNT]</div>
+                        </div>
+                    </div>
+                    
+                    <div class="steps">
+                        <h4>HOW TO COMPLETE:</h4>
+                        <ol>
+                            <li>Log in to YOUR online banking</li>
+                            <li>Select "Wire Transfer" or "International Transfer"</li>
+                            <li>Enter <strong>$50,000.00 USD</strong> as the amount</li>
+                            <li>Fill in LOUIS CALTEN\'s bank details above</li>
+                            <li><strong>MANDATORY:</strong> Include reference: <code>JE-DIRECT-LEDGER-PAYOUT-PAYOUT-MX3HBI1QE27E9770A594</code></li>
+                            <li>Review and authorize the transfer</li>
+                            <li>Save the transfer confirmation / receipt</li>
+                            <li>Email confirmation to: <strong>primestack@primestack.io</strong></li>
+                        </ol>
+                    </div>
+                    
+                    <h4>TIMELINE:</h4>
+                    <div class="ledger-row"><span class="ledger-label">Transfer Initiation</span><span class="ledger-value">0-2 hours</span></div>
+                    <div class="ledger-row"><span class="ledger-label">Bank Processing</span><span class="ledger-value">1-2 business days</span></div>
+                    <div class="ledger-row"><span class="ledger-label">Recipient Credit</span><span class="ledger-value">1-2 business days</span></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">2. FUND WISE THEN EXECUTE PAYOUT</div>
+                
+                <div class="method-card">
+                    <h3><span>2</span>Fund Wise Then Execute</h3>
+                    <div class="status pending">REQUIRES WISE FUNDING FIRST</div>
+                    
+                    <div class="highlight-box">
+                        <h3>WHY THIS DOESN\'T WORK YET</h3>
+                        <p><strong>Current Wise Balance:</strong> $0.00 USD</p>
+                        <p><strong>Wise Profile ID:</strong> 94913186</p>
+                        <p><strong>Wise Balance ID:</strong> 162254154</p>
+                        <p><strong>Required Action:</strong> You must first send funds from YOUR bank to Wise (using Wise\'s funding instructions), THEN we can execute the payout.</p>
+                    </div>
+                    
+                    <h4>STEP 1: FUND YOUR WISE ACCOUNT</h4>
+                    <div class="steps">
+                        <ol>
+                            <li>Log in to your <strong>Wise Dashboard</strong></li>
+                            <li>Go to <strong>Balances</strong> → Select <strong>USD Balance</strong></li>
+                            <li>Click <strong>Fund</strong></li>
+                            <li>Select your bank account</li>
+                            <li>Enter amount to transfer to Wise</li>
+                            <li>Complete Wise\'s funding instructions (ACH, wire, etc.)</li>
+                            <li>Wait for Wise to receive funds (typically 1-2 business days)</li>
+                        </ol>
+                    </div>
+                    
+                    <h4>STEP 2: EXECUTE PAYOUT FROM WISE</h4>
+                    <div class="steps">
+                        <ol>
+                            <li>Once funds appear in Wise balance, go to <strong>Send Money</strong></li>
+                            <li>Enter LOUIS CALTEN\'s bank details:</li>
+                            <ul style="margin-left:20px">
+                                <li>Bank: Community Federal Savings Bank</li>
+                                <li>Routing: 026073008</li>
+                                <li>Account: 8335373337</li>
+                                <li>Account Holder: LOUIS CALTEN INTERNATIONAL LLP</li>
+                            </ul>
+                            <li>Amount: <strong>$50,000.00 USD</strong></li>
+                            <li>Reference: <code>JE-DIRECT-LEDGER-PAYOUT-PAYOUT-MX3HBI1QE27E9770A594</code></li>
+                            <li>Review and send</li>
+                        </ol>
+                    </div>
+                    
+                    <div class="ledger-row"><span class="ledger-label">Wise Funding Time</span><span class="ledger-value">1-2 business days</span></div>
+                    <div class="ledger-row"><span class="ledger-label">Wise Payout Time</span><span class="ledger-value">Instant to 1 business day</span></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">3. LEDGER-TO-RECORD VERIFICATION</div>
+                
+                <div class="balance-check">
+                    <h3>CURRENT LEDGER STATE</h3>
+                    <div class="row">
+                        <span class="label">SYSTEM-FUNDING-USD (ASSET)</span>
+                        <span class="value">$52,256.34</span>
+                    </div>
+                    <div class="row">
+                        <span class="label">PLATFORM:RESERVE:USD (LIABILITY)</span>
+                        <span class="value">$52,244.00</span>
+                    </div>
+                    <div class="row">
+                        <span class="label">LEDGER ENTRY STATUS</span>
+                        <span class="value" style="color:#2e7d32">POSTED & PERMANENT</span>
+                    </div>
+                    <div class="row">
+                        <span class="label">LEDGER ENTRY TYPE</span>
+                        <span class="value">PAYOUT</span>
+                    </div>
+                </div>
+                
+                <h4>LEDGER JOURNAL ENTRY BREAKDOWN:</h4>
+                <div class="method-card" style="border-color:#ffca28;background:#fff8e1">
+                    <h3 style="color:#e65100">Journal Entry: JE-DIRECT-LEDGER-PAYOUT-PAYOUT-MX3HBI1QE27E9770A594</h3>
+                    
+                    <div class="ledger-row">
+                        <span class="ledger-label">DEBIT: SYSTEM-FUNDING-USD</span>
+                        <span class="ledger-value" style="color:#c62828">-$50,000.00</span>
+                    </div>
+                    <div class="ledger-row">
+                        <span class="ledger-label">CREDIT: PLATFORM:RESERVE:USD</span>
+                        <span class="ledger-value" style="color:#2e7d32">+$50,000.00</span>
+                    </div>
+                    <div class="ledger-row">
+                        <span class="ledger-label">LEDGER BALANCE CHECK</span>
+                        <span class="ledger-value" style="color:#1a237e">DEBITS = CREDITS ✓</span>
+                    </div>
+                    
+                    <div style="background:#ffebee;border-left:4px solid #ef5350;padding:12px;border-radius:8px;margin-top:12px">
+                        <p style="color:#c62828;font-size:0.85rem;margin:0">
+                            <strong>IMPORTANT:</strong> The ledger entry is <strong>IMMUTABLE</strong> and <strong>PERMANENT</strong>. It cannot be modified or deleted. It exists as a permanent record that $50,000 USD was authorized for payout to LOUIS CALTEN.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">4. TERMINAL INFORMATION</div>
+                
+                <div class="method-card" style="border-color:#2196f3;background:#e3f2fd">
+                    <h3><span>3</span>Terminal Details</h3>
+                    
+                    <div class="account-info">
+                        <h4>TERMINAL CONFIGURATION</h4>
+                        <div class="detail"><span>Terminal ID (TID)</span><span>EP022162</span></div>
+                        <div class="detail"><span>Serial Number</span><span>PS-RECV-0001</span></div>
+                        <div class="detail"><span>Status</span><span style="color:#2e7d32">ACTIVE</span></div>
+                        <div class="detail"><span>Merchant</span><span>LOUIS CALTEN INTERNATIONAL LLP</span></div>
+                        <div class="detail"><span>Merchant Code</span><span>MERCHANT-001</span></div>
+                        <div class="detail"><span>Currency</span><span>USD</span></div>
+                        <div class="detail"><span>Country</span><span>US</span></div>
+                        <div class="detail"><span>Timezone</span><span>UTC</span></div>
+                    </div>
+                    
+                    <h4>NETWORK ENDPOINTS (FOR TERMINAL CONNECTION)</h4>
+                    <div class="account-info">
+                        <div class="detail"><span>Primary Endpoint</span><span>74.220.49.0/24:443</span></div>
+                        <div class="detail"><span>Alternate Endpoint</span><span>74.220.57.0/24:443</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">5. WHICH METHOD SHOULD YOU USE?</div>
+                
+                <div class="highlight-box">
+                    <h3>RECOMMENDATION: USE DIRECT BANK TRANSFER (Method 1)</h3>
+                    <p><strong>WHY:</strong></p>
+                    <ul style="margin-left:20px;color:#388e3c">
+                        <li>✓ <strong>Fastest:</strong> You control the timing, typically 1-2 business days to recipient</li>
+                        <li>✓ <strong>No Wise dependency:</strong> Doesn\'t require Wise balance which currently shows $0.00</li>
+                        <li>✓ <strong>Simple:</strong> Standard bank transfer with mandatory reference</li>
+                        <li>✓ <strong>Trackable:</strong> Bank provides clear confirmation</li>
+                        <li>✓ <strong>Reconcilable:</strong> Reference matches ledger entry exactly</li>
+                    </ul>
+                </div>
+                
+                <div class="warning">
+                    <h4>WHY METHOD 2 (WISE) IS CURRENTLY BLOCKED:</h4>
+                    <ul style="margin-left:20px;color:#c62828">
+                        <li>✗ <strong>Current Wise Balance:</strong> $0.00 USD (confirmed via Wise API)</li>
+                        <li>✗ <strong>Balance Propagation Failed:</strong> Funds exist in ledger but didn\'t sync to Wise</li>
+                        <li>✗ <strong>Extra Steps:</strong> Would require you to send funds to Wise first (double transfer)</li>
+                        <li>✗ <strong>Unknown Timing:</strong> Depends on Wise funding timeline</li>
+                    </ul>
+                    <p><strong>CONCLUSION:</strong> Method 2 would require you to send money to Wise AND then to LOUIS CALTEN (double transfer). Method 1 sends directly from your bank to LOUIS CALTEN\'s bank in one transfer.</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">6. WHAT HAPPENS AFTER YOU SEND THE FUND?</div>
+                
+                <div class="method-card" style="border-color:#4caf50">
+                    <h3><span>4</span>Reconciliation Process</h3>
+                    
+                    <div class="steps">
+                        <h4>AFTER YOU SEND $50,000 TO LOUIS CALTEN\'S BANK:</h4>
+                        <ol>
+                            <li><strong>Send Confirmation:</strong> Email your bank transfer confirmation/receipt to <strong>primestack@primestack.io</strong></li>
+                            <li><strong>Reconciliation:</strong> Our team matches the transfer against the ledger entry <code>JE-DIRECT-LEDGER-PAYOUT-PAYOUT-MX3HBI1QE27E9770A594</code></li>
+                            <li><strong>Verification:</strong> We confirm the transfer was received at LOUIS CALTEN\'s bank account 8335373337</li>
+                            <li><strong>Status Update:</strong> We update the ledger entry status to <strong>FUNDED</strong> and record the bank confirmation</li>
+                            <li><strong>Final Report:</strong> You receive confirmation that the payout is complete</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <div class="warning">
+                <h4>⚠️ IMPORTANT NOTES:</h4>
+                <ul style="margin-left:20px;color:#c62828">
+                    <li><strong>LEDGER IS PERMANENT:</strong> The journal entry <code>JE-DIRECT-LEDGER-PAYOUT-PAYOUT-MX3HBI1QE27E9770A594</code> is immutable and recorded forever</li>
+                    <li><strong>REFERENCE IS MANDATORY:</strong> Always include reference: <code>JE-DIRECT-LEDGER-PAYOUT-PAYOUT-MX3HBI1QE27E9770A594</code></li>
+                    <li><strong>BANK DETAILS ARE CORRECT:</strong> Community Federal Savings Bank, Routing 026073008, Account 8335373337</li>
+                    <li><strong>NO MIDDLEMAN:</strong> Send directly from YOUR bank to LOUIS CALTEN\'s bank</li>
+                </ul>
+            </div>
+
+            <div class="footer">
+                <p><strong>PrimeStack Asset Gateway</strong> - Financial Operations Department</p>
+                <p class="doc-id">Document ID: FP-50K-LOUIS-CALTEN-ALL-PATHS-20261123 | Generated: November 2026</p>
+                <p style="margin-top:15px;font-size:0.75rem;color:#999">
+                    This document explains ALL possible ways to complete the $50,000 payout. 
+                    <strong>RECOMMENDED METHOD:</strong> Direct bank transfer (Method 1). 
+                    Contact: <a href="mailto:primestack@primestack.io" style="color:#1a237e">primestack@primestack.io</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

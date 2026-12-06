@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>PrimeStack Intelligence Risk Engine — IRE-2026-AF-00419</title>
+<style>
+  @media print {
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .page { box-shadow: none; margin: 0; border-radius: 0; }
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; color: #1a1a2e; font-size: 13px; line-height: 1.6; }
+  .page { max-width: 900px; margin: 30px auto; background: #fff; border-radius: 4px; box-shadow: 0 2px 20px rgba(0,0,0,.1); overflow: hidden; }
+  .header { background: linear-gradient(135deg, #0a0f1e 0%, #0d1f3c 60%, #0a2240 100%); padding: 36px 48px 28px; position: relative; overflow: hidden; }
+  .header::before { content: ''; position: absolute; top: -60px; right: -60px; width: 220px; height: 220px; background: rgba(220,38,38,.08); border-radius: 50%; }
+  .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand-mark { width: 48px; height: 48px; background: #2563eb; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; color: #fff; letter-spacing: -1px; flex-shrink: 0; }
+  .brand-name { font-size: 22px; font-weight: 800; color: #fff; letter-spacing: -0.5px; line-height: 1.1; }
+  .brand-name span { color: #60a5fa; }
+  .brand-sub { font-size: 10px; color: #93c5fd; text-transform: uppercase; letter-spacing: 1.5px; margin-top: 2px; }
+  .classification { background: #dc2626; color: #fff; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; padding: 5px 14px; border-radius: 4px; }
+  .report-title { color: #fff; font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; }
+  .report-subtitle { color: #93c5fd; font-size: 13px; margin-bottom: 20px; }
+  .header-meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; border-top: 1px solid rgba(255,255,255,.1); padding-top: 18px; }
+  .meta-item .meta-label { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: #60a5fa; margin-bottom: 3px; }
+  .meta-item .meta-value { font-size: 12px; font-weight: 700; color: #fff; font-family: 'Courier New', monospace; }
+  .risk-banner { background: #fef2f2; border-left: 6px solid #dc2626; border-bottom: 1px solid #fecaca; padding: 20px 48px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .risk-score-wrap { display: flex; align-items: center; gap: 16px; }
+  .risk-score-circle { width: 72px; height: 72px; border-radius: 50%; background: #dc2626; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
+  .risk-score-num { font-size: 26px; font-weight: 900; color: #fff; line-height: 1; }
+  .risk-score-label { font-size: 8px; color: rgba(255,255,255,.8); text-transform: uppercase; letter-spacing: 0.5px; }
+  .risk-verdict { flex: 1; }
+  .risk-verdict .verdict-title { font-size: 18px; font-weight: 800; color: #dc2626; margin-bottom: 4px; }
+  .risk-verdict .verdict-desc { font-size: 12px; color: #7f1d1d; line-height: 1.5; }
+  .risk-badges { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+  .risk-badge { padding: 4px 12px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; text-align: center; }
+  .risk-badge.red { background: #dc2626; color: #fff; }
+  .risk-badge.orange { background: #ea580c; color: #fff; }
+  .risk-badge.yellow { background: #d97706; color: #fff; }
+  .body { padding: 36px 48px; }
+  .section { margin-bottom: 32px; }
+  .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid #e5e7eb; }
+  .section-number { width: 28px; height: 28px; background: #1e3a5f; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #fff; flex-shrink: 0; }
+  .section-title { font-size: 15px; font-weight: 800; color: #1e3a5f; text-transform: uppercase; letter-spacing: 0.5px; }
+  .section-tag { margin-left: auto; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 3px 10px; border-radius: 4px; background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+  .flags-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .flag-card { border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
+  .flag-card.critical { border-color: #fecaca; }
+  .flag-card.high { border-color: #fed7aa; }
+  .flag-card.medium { border-color: #fde68a; }
+  .flag-card-header { display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
+  .flag-card.critical .flag-card-header { background: #fef2f2; }
+  .flag-card.high .flag-card-header { background: #fff7ed; }
+  .flag-card.medium .flag-card-header { background: #fffbeb; }
+  .flag-id { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; padding: 2px 7px; border-radius: 3px; flex-shrink: 0; }
+  .flag-card.critical .flag-id { background: #dc2626; color: #fff; }
+  .flag-card.high .flag-id { background: #ea580c; color: #fff; }
+  .flag-card.medium .flag-id { background: #d97706; color: #fff; }
+  .flag-title { font-size: 11px; font-weight: 700; color: #1a1a2e; line-height: 1.3; }
+  .flag-body { padding: 12px 14px; font-size: 11.5px; color: #374151; line-height: 1.6; background: #fff; }
+  .flag-body strong { color: #1a1a2e; }
+  .summary-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .summary-table th { background: #1e3a5f; color: #fff; padding: 10px 14px; text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
+  .summary-table td { padding: 10px 14px; border-bottom: 1px solid #f3f4f6; vertical-align: top; }
+  .summary-table tr:nth-child(even) td { background: #f9fafb; }
+  .status-pill { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+  .pill-critical { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+  .pill-high { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
+  .pill-medium { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+  .recommendation { background: #0a0f1e; border-radius: 10px; padding: 24px 28px; margin-bottom: 32px; }
+  .recommendation h3 { color: #60a5fa; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; }
+  .rec-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .rec-list li { display: flex; align-items: flex-start; gap: 10px; color: #e2e8f0; font-size: 12px; line-height: 1.6; }
+  .rec-icon { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; flex-shrink: 0; margin-top: 1px; }
+  .rec-icon.stop { background: #dc2626; color: #fff; }
+  .rec-icon.warn { background: #d97706; color: #fff; }
+  .rec-icon.info { background: #2563eb; color: #fff; }
+  .divider { height: 1px; background: #e5e7eb; margin: 28px 0; }
+  .intro-box { background: #f0f7ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 16px 20px; font-size: 12px; color: #1e3a5f; line-height: 1.7; margin-bottom: 28px; }
+  .intro-box strong { color: #1e40af; }
+  .footer { background: #f9fafb; border-top: 1px solid #e5e7eb; padding: 20px 48px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .footer-brand { font-size: 11px; font-weight: 700; color: #1e3a5f; }
+  .footer-brand span { color: #2563eb; }
+  .footer-note { font-size: 10px; color: #9ca3af; text-align: center; flex: 1; }
+  .footer-ref { font-size: 10px; font-family: 'Courier New', monospace; color: #6b7280; text-align: right; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-mark">PS</div>
+        <div>
+          <div class="brand-name">Prime<span>Stack</span></div>
+          <div class="brand-sub">Intelligence Risk Engine · IRE-v2.1</div>
+        </div>
+      </div>
+      <div class="classification">Confidential — Internal Use Only</div>
+    </div>
+    <div class="report-title">Fraud Risk Assessment Report</div>
+    <div class="report-subtitle">Automated Document Analysis · Transaction Fraud Detection · Advance Fee Fraud Pattern</div>
+    <div class="header-meta">
+      <div class="meta-item"><div class="meta-label">Report ID</div><div class="meta-value">IRE-2026-AF-00419</div></div>
+      <div class="meta-item"><div class="meta-label">Generated</div><div class="meta-value">27 OCT 2026</div></div>
+      <div class="meta-item"><div class="meta-label">Documents Analyzed</div><div class="meta-value">4 of 4</div></div>
+      <div class="meta-item"><div class="meta-label">Engine Version</div><div class="meta-value">PSW-IRE 2.1.0</div></div>
+    </div>
+  </div>
+
+  <div class="risk-banner">
+    <div class="risk-score-wrap">
+      <div class="risk-score-circle">
+        <div class="risk-score-num">98</div>
+        <div class="risk-score-label">/ 100</div>
+      </div>
+      <div class="risk-verdict">
+        <div class="verdict-title">EXTREME FRAUD RISK — DO NOT PROCESS</div>
+        <div class="verdict-desc">
+          PrimeStack IRE has detected 10 critical fraud indicators across 4 submitted documents.
+          This submission matches known Advance Fee Fraud (AFF / 419 Scheme) patterns with 98% confidence.
+          No transaction should be initiated, facilitated, or processed under any circumstance.
+        </div>
+      </div>
+    </div>
+    <div class="risk-badges">
+      <div class="risk-badge red">AFF Pattern Match</div>
+      <div class="risk-badge orange">Fabricated SWIFT Docs</div>
+      <div class="risk-badge yellow">AML Exposure Risk</div>
+    </div>
+  </div>
+
+  <div class="body">
+
+    <div class="intro-box">
+      This report was generated by the <strong>PrimeStack Intelligence Risk Engine (IRE)</strong> following automated
+      analysis of four submitted documents: a Client Information Sheet (CIS) from AGROPETRO KENYA LIMITED,
+      a SWIFT Process Tracer report, a server log transcript, and a PACS.008 message copy.
+      The engine cross-referenced document content against known fraud typologies, real-world SWIFT
+      message standards, and banking operational norms. <strong>10 flags were raised across 3 severity levels.</strong>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-number">1</div>
+        <div class="section-title">SWIFT &amp; Transaction Document Flags</div>
+        <div class="section-tag">Documents 2, 3 &amp; 4</div>
+      </div>
+      <div class="flags-grid">
+
+        <div class="flag-card critical">
+          <div class="flag-card-header">
+            <span class="flag-id">FLAG-01 · CRITICAL</span>
+            <span class="flag-title">SWIFT Has No Public Tracer Portal</span>
+          </div>
+          <div class="flag-body">
+            The SWIFT network is a <strong>closed interbank messaging system</strong>. No public website
+            exists where anyone can log in and watch transaction hops in real time with a progress bar.
+            The "SWIFT Process Tracer" portal presented is fabricated. It does not exist.
+          </div>
+        </div>
+
+        <div class="flag-card critical">
+          <div class="flag-card-header">
+            <span class="flag-id">FLAG-02 · CRITICAL</span>
+            <span class="flag-title">"Funds on Server" Is Not a Banking Concept</span>
+          </div>
+          <div class="flag-body">
+            The document states funds are <strong>"received on server" and "READY FOR CREDIT pending final verification."</strong>
+            SWIFT moves messages — not money. Funds settle directly into accounts via central banks.
+            No server holds $49.8 million in transit. This phrase is the core lie of every advance fee fraud.
+          </div>
+        </div>
+
+        <div class="flag-card critical">
+          <div class="flag-card-header">
+            <span class="flag-id">FLAG-03 · CRITICAL</span>
+            <span class="flag-title">Recipient KYC Still PENDING on $49.8M Transfer</span>
+          </div>
+          <div class="flag-body">
+            Compliance check KYC-004 (Recipient KYC Verification) is listed as <strong>PENDING</strong>.
+            No legitimate bank releases $49.8 million USD with the beneficiary KYC unverified.
+            This flag is intentionally left open to give a reason why funds have not arrived —
+            so they can ask you to "complete" a step.
+          </div>
+        </div>
+
+        <div class="flag-card high">
+          <div class="flag-card-header">
+            <span class="flag-id">FLAG-04 · HIGH</span>
+            <span class="flag-title">No IP Trace on a Live Server Session</span>
+          </div>
+          <div class="flag-body">
+            The server log claims a live banking session with <strong>"NO IP Trace."</strong>
+            Every real banking system connection is logged with a verifiable IP address.
+            A live session with zero IP trace is technically impossible and indicates
+            the document was created offline.
+          </div>
+        </div>
+
+        <div class="flag-card high">
+          <div class="flag-card-header">
+            <span class="flag-id">FLAG-05 · HIGH</span>
+            <span class="flag-title">Terminal Screen Copied from a Router CLI</span>
+          </div>
+          <div class="flag-body">
+            The log opens with <strong>"Connecting to https://www.swift.com/... To escape to local shell,
+            press 'Ctrl+Alt+]'"</strong> — this is the exact output of a Cisco network router SSH session.
+            SWIFT is not accessed via a router CLI. This is designed to look technical
+            to non-technical recipients.
+          </div>
+        </div>
+
+        <div class="flag-card high">
+          <div class="flag-card-header">
+            <span class="flag-id">FLAG-06 · HIGH</span>
+            <span class="flag-title">PACS.008 Messages Are Never Given to Customers</span>
+          </div>
+          <div class="flag-body">
+            A <strong>PACS.008</strong> is a confidential interbank message exchanged exclusively
+            between financial institutions on the SWIFT network. No customer ever receives or
+            sees one. Presenting it as "proof of funds" is itself the act of fraud.
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-number">2</div>
+        <div class="section-title">Client Information Sheet (CIS) Flags</div>
+        <div class="section-tag">Document 1 — Agropetro Kenya CIS</div>
+      </div>
+      <div class="flags-grid">
+
+        <div class="flag-card critical">
+          <div class="flag-card-header">
+            <span class="flag-id">FLAG-07 · CRITICAL</span>
+            <span class="flag-title">Sender &amp; Beneficiary Have No Connection to Agropetro</span>
+          </div>
+          <div class="flag-body">
+            The SWIFT sender is <strong>EAGLE EXCEL GROUP LLC</strong> (Citibank NY) and the
+            beneficiary is <strong>AIRCRAFT BUSINESS MANAGEMENT LIMITED</strong> (Development Bank of Kenya).
+            Neither entity appears anywhere in the Agropetro Kenya CIS.
+            The $49.8M transfer has no documented relationship to Agropetro.
+          </div>
+        </div>
+
+        <div class="flag-card critical">
+          <div class="flag-card-header">
+            <span class="flag-id">FLAG-08 · CRITICAL</span>
+            <span class="flag-title">Company Registered &amp; Renamed Within 4 Days</span>
+          </div>
+          <div class="flag-body">
+            <strong>AGROPETRO KENYA LIMITED</strong> was registered on 4 September 2026
+            and renamed from AGROPETRO KEN INVESTMENTS LIMITED on 8 September 2026 —
+            just 4 days after registration. A brand-new company presenting a
+            $49.8 million international wire is a primary fraud indicator.
+          </div>
+        </div>
+
+        <div class="flag-card high">
+          <div class="flag-card-header">
+            <span class="flag-id">FLAG-09 · HIGH</span>
+            <span class="flag-title">Three Bank Accounts in Three Countries — None Match</span>
+          </div>
+          <div class="flag-body">
+            The CIS lists accounts at <strong>Kenya Commercial Bank</strong> (Kenya),
+            <strong>Barclays UK</strong> under "Tomco LTD" referencing "J. Andreas Morrison / Oasis Capital Holdings Ltd",
+            and <strong>Caixa Geral de Depositos</strong> (Portugal) under "ACC Consultores Associados, LDA."
+            None of these account names match Agropetro Kenya. Classic layering structure.
+          </div>
+        </div>
+
+        <div class="flag-card medium">
+          <div class="flag-card-header">
+            <span class="flag-id">FLAG-10 · MEDIUM</span>
+            <span class="flag-title">Disclaimer Contradicts Document Ownership</span>
+          </div>
+          <div class="flag-body">
+            The disclaimer on every page states this document is the property of
+            <strong>AGROPETRO BRASIL – AGROINDÚSTRIA E PARTICIPAÇÕES S/A</strong>
+            and may not be reproduced or modified. A Kenyan company's CIS legally
+            owned by a Brazilian company indicates the document was copied and
+            modified without authorization.
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-number">3</div>
+        <div class="section-title">Flag Summary</div>
+      </div>
+      <table class="summary-table">
+        <thead>
+          <tr>
+            <th>Flag ID</th>
+            <th>Description</th>
+            <th>Document</th>
+            <th>Severity</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>FLAG-01</strong></td><td>SWIFT has no public tracer portal</td><td>SWIFT Tracer / Server Log</td><td><span class="status-pill pill-critical">Critical</span></td></tr>
+          <tr><td><strong>FLAG-02</strong></td><td>"Funds on server" is not a banking concept</td><td>SWIFT Tracer / PACS.008</td><td><span class="status-pill pill-critical">Critical</span></td></tr>
+          <tr><td><strong>FLAG-03</strong></td><td>Recipient KYC still PENDING on $49.8M transfer</td><td>SWIFT Tracer / Server Log</td><td><span class="status-pill pill-critical">Critical</span></td></tr>
+          <tr><td><strong>FLAG-04</strong></td><td>No IP trace on a claimed live server session</td><td>Server Log</td><td><span class="status-pill pill-high">High</span></td></tr>
+          <tr><td><strong>FLAG-05</strong></td><td>Terminal screen copied from a Cisco router CLI</td><td>Server Log</td><td><span class="status-pill pill-high">High</span></td></tr>
+          <tr><td><strong>FLAG-06</strong></td><td>PACS.008 messages are never given to customers</td><td>PACS.008</td><td><span class="status-pill pill-high">High</span></td></tr>
+          <tr><td><strong>FLAG-07</strong></td><td>Sender and beneficiary have no connection to Agropetro</td><td>CIS + PACS.008</td><td><span class="status-pill pill-critical">Critical</span></td></tr>
+          <tr><td><strong>FLAG-08</strong></td><td>Company registered and renamed within 4 days</td><td>CIS</td><td><span class="status-pill pill-critical">Critical</span></td></tr>
+          <tr><td><strong>FLAG-09</strong></td><td>Three bank accounts in three countries — none match company name</td><td>CIS</td><td><span class="status-pill pill-high">High</span></td></tr>
+          <tr><td><strong>FLAG-10</strong></td><td>Disclaimer states document belongs to a different company</td><td>CIS</td><td><span class="status-pill pill-medium">Medium</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="recommendation">
+      <h3>⚑ &nbsp;Engine Recommendations</h3>
+      <ul class="rec-list">
+        <li>
+          <div class="rec-icon stop">✕</div>
+          <span><strong style="color:#f87171">Do not onboard this merchant.</strong> The submitted documents fail basic authenticity checks. Onboarding exposes the platform to AML liability under FATF Recommendation 10 and Kenya's Proceeds of Crime and Anti-Money Laundering Act (POCAMLA).</span>
+        </li>
+        <li>
+          <div class="rec-icon stop">✕</div>
+          <span><strong style="color:#f87171">Do not process any transaction</strong> referencing TRN 53200293992948462920, UETR 36e32ae9-0371-47f7-9c5b-79e28036b41c, or any account listed in the submitted CIS.</span>
+        </li>
+        <li>
+          <div class="rec-icon warn">!</div>
+          <span><strong style="color:#fbbf24">If any funds have already moved</strong> in relation to this transaction, halt immediately and report to your compliance officer and the Financial Reporting Centre (FRC) Kenya.</span>
+        </li>
+        <li>
+          <div class="rec-icon warn">!</div>
+          <span><strong style="color:#fbbf24">Expect a fee request.</strong> The next contact from these parties will request a release fee, compliance payment, tax clearance, or software test deposit. This is the advance fee extraction phase.</span>
+        </li>
+        <li>
+          <div class="rec-icon info">i</div>
+          <span><strong style="color:#93c5fd">Verify independently</strong> by calling Development Bank of Kenya (DEVKKENAXXX) and Citibank NY (CITIUS33XXX) directly using their published contact numbers — not numbers provided by the submitting party.</span>
+        </li>
+        <li>
+          <div class="rec-icon info">i</div>
+          <span><strong style="color:#93c5fd">Retain this report</strong> as evidence. If legal action is taken against your platform, this document demonstrates due diligence and risk awareness.</span>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <div class="footer-brand">Prime<span>Stack</span> Intelligence Risk Engine</div>
+    <div class="footer-note">
+      This report is generated for informational and compliance purposes only.
+      PrimeStack IRE findings are based on document pattern analysis and do not constitute legal advice.
+    </div>
+    <div class="footer-ref">
+      Report: IRE-2026-AF-00419<br/>
+      Flags: 10 &nbsp;|&nbsp; Risk Score: 98/100
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

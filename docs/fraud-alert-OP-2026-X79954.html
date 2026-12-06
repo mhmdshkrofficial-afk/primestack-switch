@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PRIMESTACK INTELLIGENCE ENGINE — Fraud Alert</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red:        #dc2626;
+    --red-dark:   #991b1b;
+    --red-light:  #fef2f2;
+    --red-mid:    #fee2e2;
+    --red-border: #fca5a5;
+    --orange:     #ea580c;
+    --yellow:     #d97706;
+    --bg:         #0a0a0a;
+    --surface:    #111111;
+    --surface2:   #1a0000;
+    --border:     #3f0000;
+    --text:       #f5f5f5;
+    --muted:      #a3a3a3;
+    --green:      #16a34a;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── SCAN LINE EFFECT ── */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(220,38,38,0.015) 2px, rgba(220,38,38,0.015) 4px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 32px 20px 60px; }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(135deg, #1a0000 0%, #2d0000 50%, #1a0000 100%);
+    border: 2px solid var(--red);
+    border-radius: 12px;
+    padding: 32px 36px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 60px rgba(220,38,38,0.3), inset 0 0 60px rgba(220,38,38,0.05);
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(ellipse at center, rgba(220,38,38,0.08) 0%, transparent 70%);
+    animation: pulse 3s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .engine-icon {
+    width: 60px; height: 60px;
+    background: var(--red);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+    box-shadow: 0 0 24px rgba(220,38,38,0.6);
+    animation: glow 2s ease-in-out infinite;
+  }
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 24px rgba(220,38,38,0.6); }
+    50% { box-shadow: 0 0 40px rgba(220,38,38,0.9); }
+  }
+  .header-title { flex: 1; }
+  .header-title h1 {
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--red);
+    text-shadow: 0 0 20px rgba(220,38,38,0.5);
+    line-height: 1.2;
+  }
+  .header-title .sub {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .alert-badge {
+    background: var(--red);
+    color: #fff;
+    padding: 8px 20px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    animation: blink 1s step-end infinite;
+    flex-shrink: 0;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .header-meta {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    position: relative;
+  }
+  .meta-box {
+    background: rgba(220,38,38,0.1);
+    border: 1px solid rgba(220,38,38,0.3);
+    border-radius: 8px;
+    padding: 10px 14px;
+  }
+  .meta-box .label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--red);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .meta-box .val {
+    font-size: 12px;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+    color: #fff;
+  }
+
+  /* ── VERDICT BOX ── */
+  .verdict {
+    background: linear-gradient(135deg, #1a0000, #2d0000);
+    border: 3px solid var(--red);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    text-align: center;
+    box-shadow: 0 0 40px rgba(220,38,38,0.25);
+  }
+  .verdict .v-icon { font-size: 48px; margin-bottom: 12px; }
+  .verdict h2 {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--red);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+    text-shadow: 0 0 20px rgba(220,38,38,0.5);
+  }
+  .verdict p {
+    font-size: 14px;
+    color: #fca5a5;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+  .verdict .score {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--red);
+    color: #fff;
+    padding: 8px 24px;
+    border-radius: 24px;
+    font-weight: 800;
+    font-size: 14px;
+    margin-top: 16px;
+    letter-spacing: 1px;
+  }
+
+  /* ── SECTION ── */
+  .section { margin-bottom: 20px; }
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--red);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-title .num {
+    width: 22px; height: 22px;
+    background: var(--red);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    font-weight: 900;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  /* ── EVIDENCE TABLE ── */
+  .evidence-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .evidence-table th {
+    background: rgba(220,38,38,0.15);
+    color: var(--red);
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--border);
+  }
+  .evidence-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid rgba(63,0,0,0.5);
+    vertical-align: top;
+  }
+  .evidence-table tr:last-child td { border-bottom: none; }
+  .evidence-table .field {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #fca5a5;
+    font-weight: 600;
+  }
+  .evidence-table .fake-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #f87171;
+    background: rgba(220,38,38,0.1);
+    padding: 2px 8px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+  .evidence-table .real-val {
+    font-size: 11px;
+    color: #86efac;
+    font-style: italic;
+  }
+  .evidence-table .reason {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .x-mark { color: var(--red); font-weight: 900; font-size: 14px; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+    margin-bottom: 12px;
+  }
+  .card.red-border { border-color: var(--red); border-width: 2px; }
+
+  /* ── FRAUD INDICATORS ── */
+  .indicator {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    background: rgba(220,38,38,0.08);
+    border: 1px solid rgba(220,38,38,0.25);
+    border-radius: 8px;
+    margin-bottom: 10px;
+  }
+  .indicator .ind-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .indicator .ind-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #fca5a5;
+    margin-bottom: 4px;
+  }
+  .indicator .ind-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .indicator .ind-badge {
+    margin-left: auto;
+    flex-shrink: 0;
+    background: var(--red);
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    align-self: center;
+  }
+
+  /* ── WARNING STEPS ── */
+  .warning-steps { display: flex; flex-direction: column; gap: 10px; }
+  .wstep {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    background: #1a0000;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    border-left: 4px solid var(--red);
+  }
+  .wstep .num {
+    width: 28px; height: 28px;
+    background: var(--red);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .wstep strong { display: block; font-size: 13px; color: #fca5a5; margin-bottom: 3px; }
+  .wstep span { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  /* ── SCAM PATTERN ── */
+  .scam-flow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 16px;
+    background: rgba(220,38,38,0.06);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .scam-step {
+    background: rgba(220,38,38,0.15);
+    border: 1px solid rgba(220,38,38,0.3);
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #fca5a5;
+    text-align: center;
+  }
+  .scam-arrow { color: var(--red); font-size: 18px; font-weight: 900; }
+
+  /* ── OFFICIAL NOTICE ── */
+  .official-notice {
+    background: linear-gradient(135deg, #1a0000, #2d0000);
+    border: 2px solid var(--red);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .official-notice h3 {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--red);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+  .official-notice p {
+    font-size: 13px;
+    color: #fca5a5;
+    line-height: 1.8;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  /* ── DO NOT LIST ── */
+  .dont-list { list-style: none; }
+  .dont-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(220,38,38,0.06);
+    border: 1px solid rgba(220,38,38,0.2);
+    border-radius: 6px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: #fca5a5;
+    line-height: 1.5;
+  }
+  .dont-list li::before {
+    content: '✕';
+    color: var(--red);
+    font-weight: 900;
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: #0d0000;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-top: 28px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .footer .brand { color: var(--red); font-weight: 800; letter-spacing: 1px; font-size: 12px; }
+  .footer .stamp { font-family: 'JetBrains Mono', monospace; font-size: 10px; }
+
+  /* ── MONO ── */
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  @media(max-width:640px) {
+    .header-meta { grid-template-columns: 1fr 1fr; }
+    .header-title h1 { font-size: 18px; }
+    .scam-flow { flex-direction: column; }
+  }
+  @media print {
+    body { background: #fff; color: #000; }
+    body::before { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <div class="engine-icon">🛡</div>
+      <div class="header-title">
+        <h1>PrimeStack Intelligence Engine</h1>
+        <div class="sub">Fraud Detection &amp; Transaction Verification System · Automated Analysis Report</div>
+      </div>
+      <div class="alert-badge">⚠ FRAUD ALERT</div>
+    </div>
+    <div class="header-meta">
+      <div class="meta-box">
+        <div class="label">Report ID</div>
+        <div class="val">PIE-FRAUD-2026-001</div>
+      </div>
+      <div class="meta-box">
+        <div class="label">Flagged Document</div>
+        <div class="val">OP-2026-X79954</div>
+      </div>
+      <div class="meta-box">
+        <div class="label">Analysis Time</div>
+        <div class="val">${new Date().toISOString().replace('T',' ').slice(0,19)} UTC</div>
+      </div>
+      <div class="meta-box">
+        <div class="label">Threat Level</div>
+        <div class="val" style="color:var(--red)">CRITICAL</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VERDICT -->
+  <div class="verdict">
+    <div class="v-icon">🚨</div>
+    <h2>Transaction Confirmed Fraudulent</h2>
+    <p>The document claiming a $490,000,000.00 USD settlement from LOS REYES GROUP, INC via JPMorgan Chase Bank to M/S UNITED SOLAR AND WIND POWER TECHNOLOGIES has been analyzed and determined to be a <strong style="color:#f87171">fabricated financial instrument</strong>. No such transaction exists in any ledger, clearing system, or payment network.</p>
+    <div class="score">🔴 Fraud Confidence Score: 100% · DO NOT PROCESS</div>
+  </div>
+
+  <!-- SECTION 1: TECHNICAL PROOF -->
+  <div class="section">
+    <div class="section-title">
+      <div class="num">1</div>
+      Technical Forgery Evidence — Field-by-Field Analysis
+    </div>
+    <div class="card red-border" style="padding:0;overflow:hidden">
+      <table class="evidence-table">
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Value in Document</th>
+            <th>What It Should Be</th>
+            <th>Verdict</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="field">IMEI</td>
+            <td><span class="fake-val">74.220.49.0/24</span></td>
+            <td class="real-val">15-digit device number e.g. 352099001761481</td>
+            <td class="reason"><span class="x-mark">✕</span> This is a network CIDR range, not an IMEI. IMEI is a hardware identifier for mobile devices. Someone copy-pasted an IP range into this field.</td>
+          </tr>
+          <tr>
+            <td class="field">SIM ID (ICCID)</td>
+            <td><span class="fake-val">74.220.49.0/24</span></td>
+            <td class="real-val">19–20 digit number e.g. 8944110068039829230</td>
+            <td class="reason"><span class="x-mark">✕</span> SIM card ID is a 19–20 digit number. A CIDR range here proves the document was fabricated.</td>
+          </tr>
+          <tr>
+            <td class="field">DNS1</td>
+            <td><span class="fake-val">74.220.49.0/24</span></td>
+            <td class="real-val">Single IP address e.g. 8.8.8.8 or 1.1.1.1</td>
+            <td class="reason"><span class="x-mark">✕</span> A DNS server address cannot be a CIDR range. This is technically impossible.</td>
+          </tr>
+          <tr>
+            <td class="field">IMSI</td>
+            <td><span class="fake-val">962E58B4</span></td>
+            <td class="real-val">15-digit number e.g. 404030123456789</td>
+            <td class="reason"><span class="x-mark">✕</span> This is the first 8 characters of the PrimeStack merchant UUID (962e58b4-...). Copied directly from internal platform data.</td>
+          </tr>
+          <tr>
+            <td class="field">ISY NO</td>
+            <td><span class="fake-val">962E58B4</span></td>
+            <td class="real-val">Unique hardware system identifier</td>
+            <td class="reason"><span class="x-mark">✕</span> Same value as IMSI — both pulled from the same merchant UUID. A real device would never share these values.</td>
+          </tr>
+          <tr>
+            <td class="field">Dual-Stack Host IP</td>
+            <td><span class="fake-val">FW-EPO22161-1.0.0</span></td>
+            <td class="real-val">IPv6 + IPv4 address e.g. 2001:db8::1 / 192.168.1.1</td>
+            <td class="reason"><span class="x-mark">✕</span> This is a firmware version string, not an IP address. Completely wrong data type in this field.</td>
+          </tr>
+          <tr>
+            <td class="field">SOFTWARE VER</td>
+            <td><span class="fake-val">FW-EPO22161-1.0.0</span></td>
+            <td class="real-val">FW-EP022162-1.0.0 (note digit difference)</td>
+            <td class="reason"><span class="x-mark">✕</span> Real firmware is FW-EP022162-1.0.0. Document uses EPO22161 — wrong terminal ID and wrong digit sequence.</td>
+          </tr>
+          <tr>
+            <td class="field">POS TERMINAL ID</td>
+            <td><span class="fake-val">EPO22162</span></td>
+            <td class="real-val">EP022162 (letter O vs digit 0)</td>
+            <td class="reason"><span class="x-mark">✕</span> Real terminal is EP022162. Document uses EPO22162 — the digit "0" was replaced with letter "O" throughout.</td>
+          </tr>
+          <tr>
+            <td class="field">UETR</td>
+            <td><span class="fake-val">f81d4fae-7dec-11d0-a765-01a238381440</span></td>
+            <td class="real-val">Unique real-time transaction reference from SWIFT</td>
+            <td class="reason"><span class="x-mark">✕</span> This UETR is a well-known example UUID from Wikipedia and developer documentation. It is not a real SWIFT transaction reference.</td>
+          </tr>
+          <tr>
+            <td class="field">Ledger Section 2.2</td>
+            <td><span class="fake-val">All fields empty</span></td>
+            <td class="real-val">Populated GL Sub-Head, Control, SOL ID, Entry, Status</td>
+            <td class="reason"><span class="x-mark">✕</span> Every single ledger field is blank. A real settled transaction would have all these fields populated with actual bank data.</td>
+          </tr>
+          <tr>
+            <td class="field">Company Name</td>
+            <td><span class="fake-val">ServerPassystems Financial Technologies</span></td>
+            <td class="real-val">Registered licensed financial institution</td>
+            <td class="reason"><span class="x-mark">✕</span> No such company exists in any financial regulatory registry (RBI, SWIFT, FEDWIRE, CHIPS, or any central bank database).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SECTION 2: FRAUD INDICATORS -->
+  <div class="section">
+    <div class="section-title">
+      <div class="num">2</div>
+      Fraud Pattern Indicators Detected
+    </div>
+
+    <div class="indicator">
+      <div class="ind-icon">🎯</div>
+      <div>
+        <div class="ind-title">Platform Data Harvesting</div>
+        <div class="ind-desc">The fraudster obtained real terminal details (EP022162, IP ranges 74.220.49.0/24, merchant UUID 962e58b4) from PrimeStack platform documents and inserted them into fake fields to make the document appear legitimate. The data is real — the document is not.</div>
+      </div>
+      <div class="ind-badge">HIGH RISK</div>
+    </div>
+
+    <div class="indicator">
+      <div class="ind-icon">💰</div>
+      <div>
+        <div class="ind-title">Advance Fee Fraud (419 Scam)</div>
+        <div class="ind-desc">The document lists "Institutional Network &amp; Clearing Fees: $4,945.00 USD". This is the trap. The next contact will ask you to pay this fee to "release" the $490 million. Once paid, the funds will never arrive and contact will cease.</div>
+      </div>
+      <div class="ind-badge">CRITICAL</div>
+    </div>
+
+    <div class="indicator">
+      <div class="ind-icon">🏦</div>
+      <div>
+        <div class="ind-title">Impersonation of Real Institutions</div>
+        <div class="ind-desc">JPMorgan Chase (BIC: CHASUS33XXX), ICICI Bank (BIC: ICICINBBXXX), and HSBC Global Clearing are real institutions. Their names are used without authorization to add credibility. These banks have no knowledge of this transaction.</div>
+      </div>
+      <div class="ind-badge">HIGH RISK</div>
+    </div>
+
+    <div class="indicator">
+      <div class="ind-icon">📄</div>
+      <div>
+        <div class="ind-title">Fabricated ISO 20022 Reference</div>
+        <div class="ind-desc">The document claims ISO 20022 pacs.008.001.09 compliance but provides no actual message body, no BIC validation, no LEI codes, and no IBAN. Real ISO 20022 transactions have fully structured XML message payloads. This document has none.</div>
+      </div>
+      <div class="ind-badge">HIGH RISK</div>
+    </div>
+
+    <div class="indicator">
+      <div class="ind-icon">🔐</div>
+      <div>
+        <div class="ind-title">Fake Cryptographic Signature</div>
+        <div class="ind-desc">The SHA-256 hash <span class="mono" style="font-size:10px">9a4f8e21bc07d612e45fa0982bb719034ec3d928b17409f6e8c715ea0042d939</span> cannot be verified against any public key because no public key or certificate is provided. A real HSM-signed transaction includes a verifiable certificate chain.</div>
+      </div>
+      <div class="ind-badge">HIGH RISK</div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: SCAM PATTERN -->
+  <div class="section">
+    <div class="section-title">
+      <div class="num">3</div>
+      Predicted Scam Sequence
+    </div>
+    <div class="scam-flow">
+      <div class="scam-step">📄 Send fake<br/>settlement document</div>
+      <div class="scam-arrow">→</div>
+      <div class="scam-step">💬 Build trust with<br/>technical details</div>
+      <div class="scam-arrow">→</div>
+      <div class="scam-step">💰 Demand $4,945<br/>clearing fee</div>
+      <div class="scam-arrow">→</div>
+      <div class="scam-step">🔄 More fees:<br/>tax, compliance</div>
+      <div class="scam-arrow">→</div>
+      <div class="scam-step">🚫 Disappear with<br/>all fees paid</div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: DO NOT DO THIS -->
+  <div class="section">
+    <div class="section-title">
+      <div class="num">4</div>
+      Immediate Actions — Do NOT Do Any of These
+    </div>
+    <ul class="dont-list">
+      <li>Do NOT pay the $4,945.00 "Institutional Network &amp; Clearing Fees" or any other fee demanded to release these funds</li>
+      <li>Do NOT provide your bank account details, IBAN, routing number or any financial credentials to the senders</li>
+      <li>Do NOT respond to further communications from OP-NY-9021-AUTH, LOS REYES GROUP, INC, or anyone associated with this document</li>
+      <li>Do NOT sign any agreements, contracts, or authorization forms related to this transaction</li>
+      <li>Do NOT share this document with other parties as proof of incoming funds — it has no legal or financial standing</li>
+      <li>Do NOT expect $490,000,000.00 USD or any amount to arrive — no such transfer was ever initiated</li>
+    </ul>
+  </div>
+
+  <!-- SECTION 5: WHAT TO DO -->
+  <div class="section">
+    <div class="section-title">
+      <div class="num">5</div>
+      Recommended Actions
+    </div>
+    <div class="warning-steps">
+      <div class="wstep">
+        <div class="num">1</div>
+        <div>
+          <strong>Stop all communication immediately</strong>
+          <span>Do not reply to any emails, messages, or calls from the people who sent this document. Any further engagement gives them more information to use against you.</span>
+        </div>
+      </div>
+      <div class="wstep">
+        <div class="num">2</div>
+        <div>
+          <strong>Report to cybercrime authorities</strong>
+          <span>File a complaint with your local cybercrime unit. In India: cybercrime.gov.in or call 1930. In the US: IC3.gov (FBI Internet Crime Complaint Center). Keep all copies of the documents and communications.</span>
+        </div>
+      </div>
+      <div class="wstep">
+        <div class="num">3</div>
+        <div>
+          <strong>Alert your bank</strong>
+          <span>Inform ICICI Bank Limited that your company name and account details are being used in a fraudulent document without your knowledge or consent.</span>
+        </div>
+      </div>
+      <div class="wstep">
+        <div class="num">4</div>
+        <div>
+          <strong>Secure your platform data</strong>
+          <span>The fraudster had access to your PrimeStack terminal details. Review who has access to your platform documents and terminal configuration reports to identify how the data was obtained.</span>
+        </div>
+      </div>
+      <div class="wstep">
+        <div class="num">5</div>
+        <div>
+          <strong>Report to SWIFT</strong>
+          <span>Report the misuse of SWIFT BIC codes (CHASUS33XXX, ICICINBBXXX) and the fake UETR to SWIFT at swift.com/fraud-reporting. Financial institutions need to be aware their identities are being used fraudulently.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OFFICIAL NOTICE -->
+  <div class="official-notice">
+    <h3>⚠ Official PrimeStack Intelligence Engine Notice</h3>
+    <p>
+      This report is generated by the PrimeStack Intelligence Engine automated fraud detection system.<br/>
+      The document identified as <strong>OP-2026-X79954 / TX-2026-635166</strong> is confirmed fraudulent.<br/>
+      No transaction for $490,000,000.00 USD exists in the PrimeStack ledger, clearing system, or any connected payment network.<br/><br/>
+      The terminal data (EP022162, 74.220.49.0/24, 962e58b4) referenced in the fraudulent document belongs to<br/>
+      <strong>M/S United Solar and Wind Power Technologies</strong> and was used without authorization.<br/><br/>
+      <strong style="color:#f87171">PrimeStack will never ask you to pay fees to release funds. If you receive such a request, it is fraud.</strong>
+    </p>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div>
+      <div class="brand">PRIMESTACK INTELLIGENCE ENGINE</div>
+      <div style="margin-top:4px">Automated Fraud Detection &amp; Transaction Verification</div>
+      <div class="stamp" style="margin-top:2px">Report: PIE-FRAUD-2026-001 · Generated: ${new Date().toISOString().replace('T',' ').slice(0,19)} UTC</div>
+    </div>
+    <div style="text-align:right">
+      <div style="color:var(--red);font-weight:800;font-size:13px">🔴 TRANSACTION CONFIRMED FRAUDULENT</div>
+      <div style="margin-top:4px">DO NOT PROCESS · DO NOT PAY · DO NOT ENGAGE</div>
+      <div class="stamp" style="margin-top:2px">PrimeStack Asset Gateway · primestack-switch.onrender.com</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

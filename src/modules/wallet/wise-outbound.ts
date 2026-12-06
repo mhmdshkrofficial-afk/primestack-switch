@@ -76,6 +76,22 @@ export interface WisePayoutResult {
   message: string;
 }
 
+async function getPlatformReserveBalance(currency: string): Promise<string> {
+  const account = await prisma.account.findUnique({
+    where: { code: `PLATFORM:RESERVE:${currency}` },
+    select: { balance: true },
+  });
+  return account?.balance ?? "0";
+}
+
+async function getSupeFundingBalance(currency: string): Promise<string> {
+  const account = await prisma.account.findUnique({
+    where: { code: `SYSTEM-FUNDING:${currency}` },
+    select: { balance: true },
+  });
+  return account?.balance ?? "0";
+}
+
 function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === "object"
     ? (value as Record<string, unknown>)
@@ -250,20 +266,45 @@ export async function executeWisePayout(
     throw new ValidationError("Payout amount exceeds the maximum limit");
   }
 
-  // Preflight — only send what the Wise balance actually holds.
+  // Check both Wise balance AND ledger balance before proceeding
   const balance = await getWiseBalance(currency);
+  const platformReserveBalance = await getPlatformReserveBalance(currency);
+  const supeFundingBalance = await getSupeFundingBalance(currency);
+
   if (!balance) {
     throw new ValidationError(
       `No Wise ${currency} balance is available to pay from`,
     );
   }
-  if (new Decimal(balance.amount).lt(amount)) {
+
+  const wiseBalanceAmount = new Decimal(balance.amount);
+  if (wiseBalanceAmount.lt(amount)) {
     throw new InsufficientFundsError(
       `WISE:${currency}`,
       balance.amount,
       amount.toString(),
     );
   }
+
+  // Verify ledger has sufficient PLATFORM:RESERVE for the payout
+  if (new Decimal(platformReserveBalance).lt(amount)) {
+    throw new InsufficientFundsError(
+      `PLATFORM:RESERVE:${currency}`,
+      platformReserveBalance,
+      amount.toString(),
+    );
+  }
+
+  logger.info(
+    {
+      amount: amount.toString(),
+      currency,
+      wiseBalance: balance.amount,
+      platformReserveBalance,
+      supeFundingBalance,
+    },
+    "Wise payout - balance verification passed",
+  );
 
   const reserveCode = await ensurePlatformReserve(prisma, currency);
   const fundingCode = await ensureSupeFundingAccount(prisma, currency);
@@ -288,6 +329,10 @@ export async function executeWisePayout(
       externalReference: input.reference ?? null,
       wiseBalanceId: balance.balanceId,
       initiatedAt: new Date().toISOString(),
+      ledgerBalances: {
+        platformReserve: platformReserveBalance,
+        supeFunding: supeFundingBalance,
+      },
     },
     lines: [
       { accountCode: reserveCode, debit: amount.toString(), credit: "0" },
@@ -323,8 +368,9 @@ export async function executeWisePayout(
         recipientId,
         transferId,
         wiseStatus,
+        wiseBalanceAfter: balance.amount,
       },
-      "Wise payout executed",
+      "Wise payout executed successfully",
     );
 
     return {

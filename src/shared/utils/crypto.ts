@@ -1,4 +1,4 @@
-import { createHmac, randomBytes } from "crypto";
+import { createHmac, randomBytes, createVerify } from "crypto";
 import bcrypt from "bcryptjs";
 import { config } from "../../config/index.js";
 
@@ -47,4 +47,31 @@ export function generateStan(): string {
   return Math.floor(Math.random() * 999999)
     .toString()
     .padStart(6, "0");
+}
+
+/**
+ * Verify Wise webhook signature using RSA-SHA256.
+ * 
+ * Wise sends webhooks with `X-Signature-SHA256` header containing
+ * RSA-SHA256 signature of the request body, Base64 encoded.
+ * 
+ * Use Wise's public key to verify the signature.
+ * 
+ * @param publicKey - Wise public key (PEM format)
+ * @param signature - Base64-encoded RSA-SHA256 signature from X-Signature-SHA256 header
+ * @param body - Raw request body string
+ * @returns true if signature is valid, false otherwise
+ */
+export function verifyWiseWebhookSignature(
+  publicKey: string,
+  signature: string,
+  body: string,
+): boolean {
+  try {
+    const verifier = createVerify("RSA-SHA256");
+    verifier.update(body);
+    return verifier.verify(publicKey, signature, "base64");
+  } catch {
+    return false;
+  }
 }

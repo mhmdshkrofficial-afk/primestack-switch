@@ -177,4 +177,52 @@ export function registerSwitchCoreRoutes(
     const chargeback = await switchCoreService.processChargeback(caseNumber, body.action, body.processedBy);
     return sendSuccess(reply, chargeback);
   });
+
+  // ── Wise Bulk Settlement Webhook ──────────────────────────────────
+
+  app.post("/wise/bulk-settlement", async (request: FastifyRequest, reply: FastifyReply) => {
+    const body = request.body as {
+      schema_version: string;
+      subscription_id: string;
+      event_type: string;
+      sent_at: string;
+      data: {
+        resource: {
+          settlement_reference: string;
+          source_currency: string;
+          source_amount: number;
+          target_amount: number;
+          amount_matched: boolean;
+        };
+        occurred_at: string;
+      };
+    };
+
+    if (!body?.data?.resource?.settlement_reference) {
+      throw new ValidationError("settlement_reference is required");
+    }
+
+    const result = await switchCoreService.handleWiseBulkSettlementPaymentReceived({
+      settlementReference: body.data.resource.settlement_reference,
+      sourceCurrency: body.data.resource.source_currency,
+      sourceAmount: body.data.resource.source_amount,
+      targetAmount: body.data.resource.target_amount,
+      amountMatched: body.data.resource.amount_matched,
+      occurredAt: body.data.occurred_at,
+    });
+
+    const { matched, difference, status } = result;
+
+    logger.info(
+      {
+        settlementReference: body.data.resource.settlement_reference,
+        amountMatched: matched,
+        difference,
+        status,
+      },
+      "Wise bulk settlement webhook processed",
+    );
+
+    return sendSuccess(reply, { matched, difference, status });
+  });
 }

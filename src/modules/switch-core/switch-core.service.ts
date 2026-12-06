@@ -577,4 +577,135 @@ export class SwitchCoreService {
       },
     };
   }
+
+  // ── Wise Bulk Settlement Reconciliation ──────────────────────────────────
+
+  /**
+   * Handle Wise bulk settlement webhook notification.
+   * 
+   * When Wise sends a bulk-settlement#payment-received webhook,
+   * we match the settlement reference with our internal records
+   * and update the reconciliation status accordingly.
+   */
+  async handleWiseBulkSettlementPaymentReceived(input: {
+    settlementReference: string;
+    sourceCurrency: string;
+    sourceAmount: number;
+    targetAmount: number;
+    amountMatched: boolean;
+    occurredAt: string;
+  }): Promise<{
+    matched: boolean;
+    difference: string;
+    status: "MATCHED" | "PARTIAL" | "PENDING";
+  }> {
+    const { settlementReference, sourceCurrency, sourceAmount, targetAmount, amountMatched, occurredAt } = input;
+
+    const normalizedCurrency = sourceCurrency.toUpperCase();
+    if (!/^[A-Z]{3}$/.test(normalizedCurrency)) {
+      throw new ValidationError("Source currency must be a three-letter code");
+    }
+
+    const sourceAmountDecimal = new Decimal(sourceAmount);
+    const targetAmountDecimal = new Decimal(targetAmount);
+    const difference = sourceAmountDecimal.minus(targetAmountDecimal);
+    const differenceCents = difference.mul(100).toDecimalPlaces(0, Decimal.ROUND_HALF_EVEN);
+
+    // Find the settlement batch by reference
+    // Wise settlement reference format: TPFB1111111
+    const batch = await this.prisma.settlementBatch.findFirst({
+      where: {
+        OR: [
+          { batchNumber: { contains: settlementReference, mode: "insensitive" } },
+          { journalEntryRef: { contains: settlementReference, mode: "insensitive" } },
+        ],
+        currency: normalizedCurrency,
+      },
+    });
+
+    if (!batch) {
+      logger.warn(
+        { settlementReference, sourceCurrency, sourceAmount, targetAmount },
+        "Wise bulk settlement webhook: no matching settlement batch found",
+      );
+
+      // Create a pending reconciliation record
+      await this.prisma.reconciliationRecord.create({
+        data: {
+          source: "WISE_BULK_SETTLEMENT",
+          reference: settlementReference,
+          expectedAmount: Math.abs(sourceAmount),
+          actualAmount: Math.abs(targetAmount),
+          difference: difference.toNumber(),
+          status: difference.isZero() ? "MATCHED" : "MISMATCHED",
+          notes: `Settlement reference not found in our system. Expected: ${sourceAmount}, Received: ${targetAmount}`,
+        },
+      });
+
+      return {
+        matched: amountMatched,
+        difference: difference.toString(),
+        status: difference.isZero() ? "MATCHED" : "PENDING",
+      };
+    }
+
+    // Create reconciliation record
+    const record = await this.prisma.reconciliationRecord.create({
+      data: {
+        settlementBatchId: batch.id,
+        source: "WISE_BULK_SETTLEMENT",
+        reference: settlementReference,
+        expectedAmount: Math.abs(sourceAmount),
+        actualAmount: Math.abs(targetAmount),
+        difference: difference.toNumber(),
+        status: difference.isZero() ? "MATCHED" : "MISMATCHED",
+        notes: amountMatched
+          ? "Wise confirms full settlement matched"
+          : `Partial settlement: expected ${sourceAmount}, received ${targetAmount}`,
+      },
+    });
+
+    logger.info(
+      {
+        settlementReference,
+        batchId: batch.id,
+        sourceCurrency: normalizedCurrency,
+        sourceAmount: sourceAmountDecimal.toString(),
+        targetAmount: targetAmountDecimal.toString(),
+        difference: difference.toString(),
+        amountMatched,
+        reconciliationId: record.id,
+      },
+      "Wise bulk settlement payment received and reconciled",
+    );
+
+    // If amount matched, mark settlement as reconciled
+    if (amountMatched && difference.isZero()) {
+      await this.prisma.settlementBatch.update({
+        where: { id: batch.id },
+        data: {
+          status: "RECONCILED",
+          closedAt: new Date(occurredAt),
+        },
+      });
+    } else if (!difference.isZero()) {
+      logger.warn(
+        {
+          batchId: batch.id,
+          settlementReference,
+          expected: sourceAmountDecimal.toString(),
+          actual: targetAmountDecimal.toString(),
+          difference: difference.toString(),
+          differenceCents: differenceCents.toString(),
+        },
+        "Wise bulk settlement: amount mismatch detected",
+      );
+    }
+
+    return {
+      matched: amountMatched,
+      difference: difference.toString(),
+      status: difference.isZero() ? "MATCHED" : amountMatched ? "PARTIAL" : "PENDING",
+    };
+  }
 }

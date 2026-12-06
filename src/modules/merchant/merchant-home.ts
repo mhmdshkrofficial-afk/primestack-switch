@@ -91,14 +91,6 @@ export const merchantHomeHtml = `<!doctype html>
     .quick-link-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:#eff4ff;color:#1849a9;font-size:18px}
     .quick-link-label{font-size:14px;font-weight:600}
     .quick-link-note{color:var(--muted);font-size:12px}
-    .login-wrap{position:fixed;z-index:10;inset:0;display:grid;place-items:center;padding:20px;background:#f3f6faee}
-    .login-wrap[hidden]{display:none}
-    .login-card{width:min(100%,420px);padding:24px;border:1px solid var(--border);border-radius:13px;background:var(--panel)}
-    .login-card h2{margin-bottom:6px}
-    .login-card p{margin:0 0 18px;color:var(--muted);font-size:14px}
-    .login-card form{display:grid;gap:12px}
-    .login-card label{display:grid;gap:6px;color:var(--muted);font-size:14px}
-    .login-error{min-height:20px;color:#8f1d18;font-size:14px}
     .mobile-nav{display:none}
     .hidden{display:none!important}
     body.high-contrast{--bg:#fff;--panel:#fff;--border:#111;--text:#000;--muted:#222;--accent:#00566b}
@@ -137,7 +129,7 @@ export const merchantHomeHtml = `<!doctype html>
       <header class="topbar">
         <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
         <div class="preview-label">ADMIN PREVIEW · NOT A MERCHANT LOGIN</div>
-        <div class="top-actions"><span class="identity" id="identity"></span><button id="refresh" type="button" aria-label="Refresh merchant dashboard">Refresh</button><button id="logout" type="button">Sign out</button></div>
+        <div class="top-actions"><button id="refresh" type="button" aria-label="Refresh merchant dashboard">Refresh</button></div>
       </header>
       <main id="main-content" tabindex="-1">
         <div class="page-head">
@@ -188,13 +180,7 @@ export const merchantHomeHtml = `<!doctype html>
     </div>
     <nav class="mobile-nav" aria-label="Quick merchant navigation"><a href="#main-content" aria-current="page"><span aria-hidden="true">⌂</span><span>Home</span></a><a href="#transactions"><span aria-hidden="true">⇄</span><span>Transactions</span></a><a href="#wallet"><span aria-hidden="true">◉</span><span>Wallet</span></a><a href="#terminals"><span aria-hidden="true">▣</span><span>Terminals</span></a><a href="#settlements"><span aria-hidden="true">⟳</span><span>Settlements</span></a></nav>
   </div>
-  <section class="login-wrap" id="login" role="dialog" aria-modal="true" aria-labelledby="login-title" aria-describedby="login-description" hidden>
-    <div class="login-card"><h2 id="login-title">Admin preview sign-in</h2><p id="login-description">Sign in with a PrimeStack administrator account to preview merchant activity.</p><form id="login-form"><label>Email address<input type="email" name="email" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><label>Access PIN (if issued)<input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="6-digit PIN"></label><button class="button-primary" type="submit">Sign in</button><div class="login-error" id="login-error" role="alert"></div></form></div>
-  </section>
-  <script>
-  (()=>{
-    const keys={token:"merchantAdminToken",role:"merchantAdminRole",email:"merchantAdminEmail"};
-    const allowedRoles=["SUPER_ADMIN","ADMIN","OPERATOR","REVIEWER","READONLY"];
+  <section class="status-banner" id="merchant-status" data-state="WARNING" aria-label="Merchant account status">
     const $=id=>document.getElementById(id);
     let refreshInProgress=false;
     let merchantLoadVersion=0;
@@ -220,25 +206,7 @@ export const merchantHomeHtml = `<!doctype html>
         throw error;
       }
     };
-    const getToken=()=>sessionStorage.getItem(keys.token);
-    function showLogin(message=""){
-      $("app").inert=true;
-      $("login").hidden=false;
-      $("login-error").textContent=message;
-      $("login-form").elements.email.focus();
-    }
-    function signOut(){
-      Object.values(keys).forEach(key=>sessionStorage.removeItem(key));
-      $("identity").textContent="";
-      showLogin();
-    }
-    async function request(path,options={}){
-      const response=await fetch(path,{...options,headers:{Accept:"application/json",...(options.body?{"Content-Type":"application/json"}:{}),Authorization:"Bearer "+getToken(),...(options.headers||{})},cache:"no-store"});
-      const payload=await response.json();
-      if(response.status===401){signOut();throw new Error("Admin session expired. Sign in again.");}
-      if(!response.ok||!payload.success)throw new Error(payload.error?.message||"Merchant dashboard request failed.");
-      return payload.data;
-    }
+    async function request(path,options={}){const keys={token:"merchantAdminToken",role:"merchantAdminRole",email:"merchantAdminEmail"};const response=await fetch(path,{...options,headers:{Accept:"application/json",...(options.body?{"Content-Type":"application/json"}:{}),...(options.headers||{})},cache:"no-store"});const payload=await response.json();if(!response.ok||!payload.success)throw new Error(payload.error?.message||"Merchant dashboard request failed.");return payload.data;}
     function setNotice(message){
       $("error").textContent=message;
       $("error").classList.toggle("visible",Boolean(message));
@@ -473,36 +441,12 @@ export const merchantHomeHtml = `<!doctype html>
         $("last-updated").textContent=new Date().toLocaleTimeString();
       }catch(error){
         const message=error instanceof Error?error.message:String(error);
-        if($("app").inert)$("login-error").textContent=message;
-        else setNotice(message);
+        setNotice(message);
       }finally{
         refreshInProgress=false;
         $("refresh").disabled=false;
       }
     }
-    async function authenticate(){
-      const form=$("login-form");
-      $("login-error").textContent="";
-      try{
-        const response=await fetch("/admin/login",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(form))),cache:"no-store"});
-        const payload=await response.json();
-        if(!response.ok||!payload.success)throw new Error(payload.error?.message||"Sign-in failed.");
-        if(!allowedRoles.includes(payload.data.user.role))throw new Error("This account does not have merchant preview access.");
-        sessionStorage.setItem(keys.token,payload.data.token);
-        sessionStorage.setItem(keys.role,payload.data.user.role);
-        sessionStorage.setItem(keys.email,payload.data.user.email);
-        $("identity").textContent=payload.data.user.email;
-        form.reset();
-        $("login").hidden=true;
-        $("app").inert=false;
-        $("main-content").focus();
-        await refresh();
-      }catch(error){
-        $("login-error").textContent=error instanceof Error?error.message:String(error);
-      }
-    }
-    $("login-form").addEventListener("submit",event=>{event.preventDefault();authenticate();});
-    $("logout").addEventListener("click",signOut);
     $("refresh").addEventListener("click",refresh);
     $("merchant-select").addEventListener("change",async()=>{
       const id=$("merchant-select").value;
@@ -545,25 +489,12 @@ export const merchantHomeHtml = `<!doctype html>
         if(index>=0){event.preventDefault();links[(index+(event.key==="ArrowDown"?1:-1)+links.length)%links.length].focus();}
       }
     });
-    $("login").addEventListener("keydown",event=>{
-      if(event.key!=="Tab")return;
-      const focusable=[...$("login").querySelectorAll("input:not([disabled]),button:not([disabled])")];
-      const first=focusable[0],last=focusable[focusable.length-1];
-      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
-      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
-    });
     $("sidebar").querySelectorAll("nav a").forEach(link=>link.addEventListener("click",()=>{if(mobileQuery.matches){setDrawerOpen(false);$("menu-toggle").focus();}}));
     mobileQuery.addEventListener("change",()=>{if(mobileQuery.matches&&$("sidebar").contains(document.activeElement))$("menu-toggle").focus();setDrawerOpen(false);});
     setDrawerOpen(false);
     const query=new URLSearchParams(location.search);
     if(query.get("merchantId"))$("merchant-select").dataset.initialMerchant=query.get("merchantId");
-    const storedRole=sessionStorage.getItem(keys.role);
-    if(getToken()&&allowedRoles.includes(storedRole)){
-      $("identity").textContent=sessionStorage.getItem(keys.email)||"Administrator";
-      $("app").inert=false;
-      $("login").hidden=true;
-      refresh();
-    }else signOut();
+    refresh().catch(error=>setNotice(error instanceof Error?error.message:String(error)));
   })();
   </script>
 </body>

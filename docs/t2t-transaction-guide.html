@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>T2T Transaction Guide | PrimeStack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --brand:#0f4c81;--brand-light:#1a6bbf;--brand-dark:#093561;
+    --accent:#f97316;--green:#16a34a;--green-bg:#dcfce7;
+    --red:#dc2626;--red-bg:#fee2e2;
+    --blue-bg:#eff6ff;--blue-border:#bfdbfe;
+    --yellow-bg:#fefce8;--yellow-border:#fde68a;
+    --gray-50:#f8fafc;--gray-100:#f1f5f9;--gray-200:#e2e8f0;
+    --gray-400:#94a3b8;--gray-600:#475569;--gray-800:#1e293b;--gray-900:#0f172a;
+    --radius:10px;--mono:'JetBrains Mono',monospace;
+  }
+  body{font-family:'Inter',sans-serif;background:#eef3f8;color:var(--gray-800);font-size:14px;line-height:1.65;padding:0}
+
+  /* ── HEADER ── */
+  .hero{background:linear-gradient(135deg,var(--brand-dark) 0%,var(--brand) 50%,var(--brand-light) 100%);color:#fff;padding:48px 40px 36px;position:relative;overflow:hidden}
+  .hero::before{content:'';position:absolute;right:-80px;top:-80px;width:320px;height:320px;background:rgba(255,255,255,.04);border-radius:50%}
+  .hero::after{content:'';position:absolute;left:-40px;bottom:-60px;width:200px;height:200px;background:rgba(255,255,255,.03);border-radius:50%}
+  .hero-inner{max-width:960px;margin:0 auto;position:relative}
+  .hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:4px 14px;font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:16px}
+  .hero h1{font-size:32px;font-weight:700;letter-spacing:-.5px;line-height:1.2;margin-bottom:10px}
+  .hero h1 span{color:#93c5fd}
+  .hero .sub{font-size:15px;opacity:.8;max-width:620px;line-height:1.6}
+  .hero-meta{display:flex;gap:24px;margin-top:24px;flex-wrap:wrap}
+  .hero-meta-item{display:flex;align-items:center;gap:8px;font-size:12px;opacity:.75}
+  .hero-meta-item strong{opacity:1;font-weight:600}
+
+  /* ── LAYOUT ── */
+  .page{max-width:960px;margin:0 auto;padding:40px 20px 80px}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:32px}
+  @media(max-width:720px){.two-col{grid-template-columns:1fr}}
+
+  /* ── SECTION ── */
+  .section{margin-bottom:40px}
+  .section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--brand);margin-bottom:8px}
+  .section-title{font-size:20px;font-weight:700;letter-spacing:-.3px;margin-bottom:6px;color:var(--gray-900)}
+  .section-sub{font-size:13px;color:var(--gray-600);margin-bottom:20px}
+
+  /* ── CARDS ── */
+  .card{background:#fff;border:1px solid var(--gray-200);border-radius:14px;padding:22px 24px;box-shadow:0 1px 4px rgba(11,31,58,.06)}
+  .card-title{font-size:14px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;color:var(--gray-900)}
+  .card-title .icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+  .card.sender{border-top:3px solid var(--brand)}
+  .card.receiver{border-top:3px solid var(--green)}
+  .card.sender .card-title .icon{background:var(--blue-bg)}
+  .card.receiver .card-title .icon{background:var(--green-bg)}
+
+  /* ── STEPS ── */
+  .steps{display:flex;flex-direction:column;gap:14px}
+  .step{display:flex;gap:14px;align-items:flex-start}
+  .step-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;color:#fff}
+  .step-num.blue{background:var(--brand)}
+  .step-num.green{background:var(--green)}
+  .step-body strong{display:block;font-size:13px;font-weight:600;color:var(--gray-900);margin-bottom:3px}
+  .step-body p{font-size:12px;color:var(--gray-600);line-height:1.55}
+  .step-body code{font-family:var(--mono);font-size:11px;background:var(--gray-100);padding:1px 5px;border-radius:4px;color:var(--brand)}
+
+  /* ── CODE BLOCKS ── */
+  .code-block{background:var(--gray-900);border-radius:10px;overflow:hidden;margin:16px 0}
+  .code-block-header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.08)}
+  .code-block-title{font-size:11px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px}
+  .code-block pre{padding:18px 20px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.75;color:#e2e8f0}
+  .code-block .copy-btn{font-size:11px;font-weight:600;color:#64748b;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:5px;padding:3px 10px;cursor:pointer;font-family:'Inter',sans-serif}
+  .code-block .copy-btn:hover{color:#cbd5e1;background:rgba(255,255,255,.12)}
+  .kw{color:#c084fc}  /* keyword */
+  .st{color:#86efac}  /* string */
+  .cm{color:#64748b}  /* comment */
+  .nu{color:#fb923c}  /* number */
+  .ky{color:#93c5fd}  /* key */
+
+  /* ── FLOW DIAGRAM ── */
+  .flow{background:#fff;border:1px solid var(--gray-200);border-radius:14px;padding:28px 32px;margin-bottom:32px}
+  .flow-title{font-size:14px;font-weight:700;color:var(--gray-900);margin-bottom:24px;display:flex;align-items:center;gap:8px}
+  .flow-diagram{display:flex;align-items:center;justify-content:center;gap:0;flex-wrap:wrap;row-gap:12px}
+  .flow-node{background:var(--gray-50);border:2px solid var(--gray-200);border-radius:10px;padding:12px 18px;text-align:center;min-width:130px}
+  .flow-node.sender{border-color:var(--brand);background:var(--blue-bg)}
+  .flow-node.platform{border-color:var(--accent);background:#fff7ed}
+  .flow-node.receiver{border-color:var(--green);background:var(--green-bg)}
+  .flow-node .fn-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--gray-400);margin-bottom:4px}
+  .flow-node .fn-name{font-size:13px;font-weight:700;color:var(--gray-900)}
+  .flow-node .fn-detail{font-size:11px;color:var(--gray-600);margin-top:3px;font-family:var(--mono)}
+  .flow-arrow{display:flex;flex-direction:column;align-items:center;padding:0 6px;min-width:80px}
+  .flow-arrow .arrow-line{height:2px;width:60px;background:linear-gradient(90deg,var(--gray-300),var(--gray-400));position:relative}
+  .flow-arrow .arrow-line::after{content:'▶';position:absolute;right:-8px;top:-8px;font-size:14px;color:var(--gray-400)}
+  .flow-arrow .arrow-label{font-size:10px;color:var(--gray-400);margin-top:6px;text-align:center;max-width:80px;line-height:1.3}
+
+  /* ── INFO / WARNING BOXES ── */
+  .info-box{border-radius:10px;padding:14px 16px;font-size:12px;line-height:1.6;border:1px solid;margin:14px 0}
+  .info-box.blue{background:var(--blue-bg);border-color:var(--blue-border);color:#1e40af}
+  .info-box.yellow{background:var(--yellow-bg);border-color:var(--yellow-border);color:#78350f}
+  .info-box.green{background:var(--green-bg);border-color:#86efac;color:#14532d}
+  .info-box.red{background:var(--red-bg);border-color:#fca5a5;color:#7f1d1d}
+  .info-box strong{font-weight:700}
+
+  /* ── CREDS TABLE ── */
+  .creds{width:100%;border-collapse:collapse;font-size:12px;margin:12px 0}
+  .creds th{background:var(--gray-100);padding:8px 12px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--gray-600);border-bottom:1px solid var(--gray-200)}
+  .creds td{padding:9px 12px;border-bottom:1px solid var(--gray-100);vertical-align:top}
+  .creds td:first-child{font-weight:600;color:var(--gray-900);white-space:nowrap;width:200px}
+  .creds td code{font-family:var(--mono);font-size:11px;background:var(--gray-100);padding:2px 6px;border-radius:4px;color:var(--brand);word-break:break-all}
+  .creds tr:last-child td{border-bottom:none}
+
+  /* ── RESPONSE TABLE ── */
+  .resp-table{width:100%;border-collapse:collapse;font-size:12px}
+  .resp-table th{background:var(--gray-100);padding:8px 12px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--gray-600);border-bottom:1px solid var(--gray-200)}
+  .resp-table td{padding:8px 12px;border-bottom:1px solid var(--gray-100);vertical-align:top}
+  .resp-table td:first-child{font-family:var(--mono);font-size:11px;color:var(--brand);white-space:nowrap}
+  .resp-table tr:last-child td{border-bottom:none}
+
+  /* ── BADGE ── */
+  .badge{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600}
+  .badge.green{background:var(--green-bg);color:var(--green)}
+  .badge.blue{background:var(--blue-bg);color:var(--brand)}
+  .badge.orange{background:#fff7ed;color:#c2410c}
+  .badge.red{background:var(--red-bg);color:var(--red)}
+
+  /* ── FOOTER ── */
+  .footer{background:var(--gray-900);color:#94a3b8;padding:28px 40px;font-size:12px;text-align:center;margin-top:60px}
+  .footer strong{color:#e2e8f0}
+  .divider{border:none;border-top:1px solid var(--gray-200);margin:36px 0}
+
+  /* ── PRINT ── */
+  @media print{body{background:#fff}.hero{background:var(--brand)!important;-webkit-print-color-adjust:exact}.page{padding:20px 0}.code-block{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<!-- ══ HERO ══════════════════════════════════════════════════════════ -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">📡 PrimeStack Platform Guide</div>
+    <h1>Terminal-to-Terminal <span>(T2T)</span><br/>Transaction Guide</h1>
+    <p class="sub">Complete walkthrough for sending and receiving funds between two terminals using HMAC-signed API calls — from key setup through reconciliation.</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">🖥 <strong>Terminal:</strong> EP022162</div>
+      <div class="hero-meta-item">🏢 <strong>Merchant:</strong> PSM-4AA182A2</div>
+      <div class="hero-meta-item">🔑 <strong>Key ID:</strong> psk_ep022162_001</div>
+      <div class="hero-meta-item">🌐 <strong>Base URL:</strong> https://primestack-switch.onrender.com</div>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- ══ WHAT IS T2T ══════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-label">Overview</div>
+    <div class="section-title">What is a T2T Transfer?</div>
+    <div class="section-sub">A terminal-to-terminal transfer moves value between two terminals that belong to the same merchant, atomically, inside the PrimeStack ledger. No real bank wire is sent — the platform debits the source terminal's account and credits the destination terminal's account in a single database transaction.</div>
+
+    <div class="flow">
+      <div class="flow-title">🔄 Money Flow</div>
+      <div class="flow-diagram">
+        <div class="flow-node sender">
+          <div class="fn-label">Sender</div>
+          <div class="fn-name">Source Terminal</div>
+          <div class="fn-detail">TERMINAL-{srcTid}-{CCY}</div>
+        </div>
+        <div class="flow-arrow">
+          <div class="arrow-line"></div>
+          <div class="arrow-label">HMAC-signed POST /t2t/transfer</div>
+        </div>
+        <div class="flow-node platform">
+          <div class="fn-label">Platform</div>
+          <div class="fn-name">PrimeStack Switch</div>
+          <div class="fn-detail">Double-entry ledger</div>
+        </div>
+        <div class="flow-arrow">
+          <div class="arrow-line"></div>
+          <div class="arrow-label">Atomic debit + credit</div>
+        </div>
+        <div class="flow-node receiver">
+          <div class="fn-label">Receiver</div>
+          <div class="fn-name">Destination Terminal</div>
+          <div class="fn-detail">TERMINAL-{dstTid}-{CCY}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box blue">
+      <strong>Key rules:</strong> Both terminals must belong to the <strong>same merchant</strong>. Both must be <strong>ACTIVE</strong>. The source terminal must have sufficient available balance. The request must come from an <strong>IP-whitelisted server</strong> using a <strong>valid HMAC signature</strong>.
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- ══ CREDENTIALS ══════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-label">Step 0 — Credentials</div>
+    <div class="section-title">Your API Credentials</div>
+    <div class="section-sub">These were issued during provisioning. Store the secret in your server environment only — never in client code or logs.</div>
+
+    <div class="card">
+      <div class="card-title"><div class="icon" style="background:#f0fdf4">🔐</div>Live Credentials — Terminal EP022162</div>
+      <table class="creds">
+        <thead><tr><th>Field</th><th>Value</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Key ID</td><td><code>psk_ep022162_001</code></td><td>Sent in every request header</td></tr>
+          <tr><td>HMAC Secret</td><td><code>b9b0e96a875a897d1034296bacce0d93ad6306a851000f0c97e8e9ba45bcfeb1</code></td><td>⚠️ Store in env vault only</td></tr>
+          <tr><td>Algorithm</td><td><code>HMAC-SHA256</code></td><td>Output as hex string</td></tr>
+          <tr><td>Merchant Code</td><td><code>PSM-4AA182A2</code></td><td>M/S.UNITED SOLAR AND WIND POWER TECHNOLOGIES</td></tr>
+          <tr><td>Base URL</td><td><code>https://primestack-switch.onrender.com</code></td><td>All API calls go here</td></tr>
+          <tr><td>Receiving IP</td><td><code>217.165.19.223</code></td><td>Platform's designated receiving IP</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- ══ SIGNATURE ════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-label">Step 1 — Authentication</div>
+    <div class="section-title">How to Sign a Request</div>
+    <div class="section-sub">Every request to the T2T API must carry four headers. The signature is computed by concatenating four values and running HMAC-SHA256 over them.</div>
+
+    <div class="info-box yellow">
+      <strong>Signature formula:</strong> &nbsp;<code style="font-family:var(--mono);font-size:12px">HMAC-SHA256(secret, keyId + timestamp + nonce + JSON.stringify(body))</code><br/>
+      If the request has no body (GET), use an empty string <code>""</code> for the body part.
+    </div>
+
+    <div class="code-block">
+      <div class="code-block-header">
+        <span class="code-block-title">Node.js — Build HMAC headers</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><span class="kw">import</span> { createHmac, randomBytes } <span class="kw">from</span> <span class="st">'crypto'</span>;
+
+<span class="kw">const</span> KEY_ID = <span class="st">'psk_ep022162_001'</span>;
+<span class="kw">const</span> SECRET = process.env.PRIMESTACK_HMAC_SECRET; <span class="cm">// from env vault</span>
+
+<span class="kw">function</span> buildHmacHeaders(body: <span class="kw">object</span> | <span class="kw">null</span>) {
+  <span class="kw">const</span> timestamp  = Date.now().toString();             <span class="cm">// 13-digit unix ms</span>
+  <span class="kw">const</span> nonce      = randomBytes(<span class="nu">16</span>).toString(<span class="st">'hex'</span>);    <span class="cm">// unique per request</span>
+  <span class="kw">const</span> bodyString = body ? JSON.stringify(body) : <span class="st">''</span>;
+
+  <span class="kw">const</span> data      = KEY_ID + timestamp + nonce + bodyString;
+  <span class="kw">const</span> signature = createHmac(<span class="st">'sha256'</span>, SECRET)
+    .update(data)
+    .digest(<span class="st">'hex'</span>);
+
+  <span class="kw">return</span> {
+    <span class="ky">'x-primestack-key-id'</span>:    KEY_ID,
+    <span class="ky">'x-primestack-timestamp'</span>: timestamp,
+    <span class="ky">'x-primestack-nonce'</span>:     nonce,
+    <span class="ky">'x-primestack-signature'</span>: signature,
+    <span class="ky">'content-type'</span>:           <span class="st">'application/json'</span>,
+  };
+}</pre>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- ══ SENDER + RECEIVER SIDE BY SIDE ═══════════════════════════════ -->
+  <div class="section">
+    <div class="section-label">Step 2 — The Transfer</div>
+    <div class="section-title">Sender Side vs Receiver Side</div>
+    <div class="section-sub">The <strong>sender</strong> calls the API. The <strong>receiver</strong> does nothing — the platform credits their account automatically as part of the same atomic transaction.</div>
+
+    <div class="two-col">
+
+      <!-- SENDER -->
+      <div class="card sender">
+        <div class="card-title">
+          <div class="icon">📤</div>
+          Sender — What You Do
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num blue">1</div>
+            <div class="step-body">
+              <strong>Ensure your IP is whitelisted</strong>
+              <p>Your server's public egress IP must be in the T2T allowlist. Ask the platform administrator to add it via <code>POST /t2t/whitelist</code>. Currently whitelisted: <code>193.150.166.0</code>, <code>212.159.69.89</code>, <code>203.0.113.77</code>.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num blue">2</div>
+            <div class="step-body">
+              <strong>Verify connectivity</strong>
+              <p>Call <code>POST /t2t/ping</code> from your server. If your IP is whitelisted it returns <code>whitelisted: true</code>. Do this before attempting a real transfer.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num blue">3</div>
+            <div class="step-body">
+              <strong>Check source balance</strong>
+              <p>Call <code>GET /t2t/balance/{sourceTerminalId}?currency=USD</code>. The transfer will be rejected if available balance is insufficient.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num blue">4</div>
+            <div class="step-body">
+              <strong>Build the request body</strong>
+              <p>Set <code>sourceId</code>, <code>destId</code>, <code>amount</code>, <code>currency</code>. Add an <code>externalRef</code> for correlation in your own system.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num blue">5</div>
+            <div class="step-body">
+              <strong>Sign and send</strong>
+              <p>Compute HMAC headers. Add <code>x-primestack-idempotency-key</code> (unique per transfer). POST to <code>/t2t/transfer</code>.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num blue">6</div>
+            <div class="step-body">
+              <strong>Store the reference</strong>
+              <p>Save the <code>reference</code> (TRF-…) and <code>journalEntryRef</code> (JE-…) from the response for your records. Status will be <code>COMPLETED</code> immediately.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECEIVER -->
+      <div class="card receiver">
+        <div class="card-title">
+          <div class="icon">📥</div>
+          Receiver — What Happens
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num green">1</div>
+            <div class="step-body">
+              <strong>No action required to receive</strong>
+              <p>The platform credits the destination terminal's ledger account atomically as part of the same database transaction. The receiver does not need to call any API.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num green">2</div>
+            <div class="step-body">
+              <strong>Balance is updated instantly</strong>
+              <p>The moment the sender receives a <code>201 Created</code> response, the destination account balance has already been credited. There is no delay or pending state.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num green">3</div>
+            <div class="step-body">
+              <strong>Check your balance anytime</strong>
+              <p>Call <code>GET /t2t/balance/{yourTerminalId}?currency=USD</code> using your own HMAC-signed request to read the current balance.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num green">4</div>
+            <div class="step-body">
+              <strong>View transaction history</strong>
+              <p>Call <code>GET /t2t/transfers?tid={yourTerminalId}</code> to list all transfers where your terminal was the source or destination.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num green">5</div>
+            <div class="step-body">
+              <strong>Reconcile against the journal</strong>
+              <p>Every T2T transfer creates a <code>JournalEntry</code> (type <code>TRANSFER</code>, source <code>T2T</code>). The <code>journalEntryRef</code> in the response links back to the immutable ledger record.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num green">6</div>
+            <div class="step-body">
+              <strong>Webhook notifications (optional)</strong>
+              <p>Subscribe to transfer events via <code>POST /api-gateway/webhooks</code> to receive a signed payload at your endpoint each time funds arrive.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- ══ FULL API CALL EXAMPLE ═════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-label">Step 3 — Full Example</div>
+    <div class="section-title">Complete Transfer Request (Node.js)</div>
+    <div class="section-sub">Copy and adapt this. Replace <code>SOURCE_TID</code> and <code>DEST_TID</code> with your actual terminal IDs.</div>
+
+    <div class="code-block">
+      <div class="code-block-header">
+        <span class="code-block-title">Node.js — POST /t2t/transfer</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><span class="kw">import</span> { createHmac, randomBytes } <span class="kw">from</span> <span class="st">'crypto'</span>;
+
+<span class="kw">const</span> BASE_URL   = <span class="st">'https://primestack-switch.onrender.com'</span>;
+<span class="kw">const</span> KEY_ID     = <span class="st">'psk_ep022162_001'</span>;
+<span class="kw">const</span> SECRET     = process.env.PRIMESTACK_HMAC_SECRET;
+
+<span class="kw">async function</span> t2tTransfer({
+  sourceId,       <span class="cm">// e.g. 'EP022162'</span>
+  destId,         <span class="cm">// e.g. 'EP022163'  (must be same merchant)</span>
+  amount,         <span class="cm">// e.g. '500.00'</span>
+  currency,       <span class="cm">// e.g. 'USD'</span>
+  externalRef,    <span class="cm">// your own reference, stored and echoed back</span>
+  description,
+}) {
+  <span class="kw">const</span> body = { sourceId, destId, amount, currency, externalRef, description };
+
+  <span class="cm">// ── Build HMAC headers ─────────────────────────────</span>
+  <span class="kw">const</span> timestamp      = Date.now().toString();
+  <span class="kw">const</span> nonce          = randomBytes(<span class="nu">16</span>).toString(<span class="st">'hex'</span>);
+  <span class="kw">const</span> idempotencyKey = randomBytes(<span class="nu">16</span>).toString(<span class="st">'hex'</span>);
+  <span class="kw">const</span> bodyString     = JSON.stringify(body);
+  <span class="kw">const</span> sigData        = KEY_ID + timestamp + nonce + bodyString;
+  <span class="kw">const</span> signature      = createHmac(<span class="st">'sha256'</span>, SECRET).update(sigData).digest(<span class="st">'hex'</span>);
+
+  <span class="cm">// ── Send request ──────────────────────────────────</span>
+  <span class="kw">const</span> response = <span class="kw">await</span> fetch(`${BASE_URL}/t2t/transfer`, {
+    method: <span class="st">'POST'</span>,
+    headers: {
+      <span class="ky">'content-type'</span>:                        <span class="st">'application/json'</span>,
+      <span class="ky">'x-primestack-key-id'</span>:                 KEY_ID,
+      <span class="ky">'x-primestack-timestamp'</span>:              timestamp,
+      <span class="ky">'x-primestack-nonce'</span>:                  nonce,
+      <span class="ky">'x-primestack-signature'</span>:              signature,
+      <span class="ky">'x-primestack-idempotency-key'</span>:        idempotencyKey,
+    },
+    body: bodyString,
+  });
+
+  <span class="kw">const</span> data = <span class="kw">await</span> response.json();
+  <span class="kw">if</span> (!response.ok) <span class="kw">throw new</span> Error(data?.error?.message || <span class="st">'Transfer failed'</span>);
+  <span class="kw">return</span> data.data; <span class="cm">// { reference, status, amount, journalEntryRef, ... }</span>
+}
+
+<span class="cm">// ── Usage ──────────────────────────────────────────</span>
+<span class="kw">const</span> result = <span class="kw">await</span> t2tTransfer({
+  sourceId:    <span class="st">'EP022162'</span>,
+  destId:      <span class="st">'EP022163'</span>,
+  amount:      <span class="st">'5000.00'</span>,
+  currency:    <span class="st">'USD'</span>,
+  externalRef: <span class="st">'INV-2026-00847'</span>,
+  description: <span class="st">'Settlement for Health Department invoice'</span>,
+});
+
+console.log(<span class="st">'Reference:'</span>, result.reference);       <span class="cm">// TRF-XXXX...</span>
+console.log(<span class="st">'Journal:'</span>,   result.journalEntryRef); <span class="cm">// JE-TRF-XXXX...</span>
+console.log(<span class="st">'Source bal:'</span>, result.sourceBalance);  <span class="cm">// remaining balance</span>
+console.log(<span class="st">'Dest bal:'</span>,   result.destBalance);    <span class="cm">// new destination balance</span></pre>
+    </div>
+  </div>
+
+  <!-- ══ RESPONSE SHAPE ════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-label">Step 4 — Response</div>
+    <div class="section-title">What the API Returns</div>
+
+    <div class="two-col">
+      <div>
+        <div class="code-block">
+          <div class="code-block-header">
+            <span class="code-block-title">201 Created — Success</span>
+          </div>
+          <pre><span class="kw">{</span>
+  <span class="ky">"success"</span>: <span class="kw">true</span>,
+  <span class="ky">"data"</span>: <span class="kw">{</span>
+    <span class="ky">"reference"</span>:      <span class="st">"TRF-A3F9B2..."</span>,
+    <span class="ky">"type"</span>:           <span class="st">"T2T"</span>,
+    <span class="ky">"status"</span>:         <span class="st">"COMPLETED"</span>,
+    <span class="ky">"amount"</span>:         <span class="st">"5000"</span>,
+    <span class="ky">"currency"</span>:       <span class="st">"USD"</span>,
+    <span class="ky">"feeAmount"</span>:      <span class="st">"0"</span>,
+    <span class="ky">"netAmount"</span>:      <span class="st">"5000"</span>,
+    <span class="ky">"externalRef"</span>:    <span class="st">"INV-2026-00847"</span>,
+    <span class="ky">"sourceType"</span>:     <span class="st">"TERMINAL"</span>,
+    <span class="ky">"sourceId"</span>:       <span class="st">"EP022162"</span>,
+    <span class="ky">"destType"</span>:       <span class="st">"TERMINAL"</span>,
+    <span class="ky">"destId"</span>:         <span class="st">"EP022163"</span>,
+    <span class="ky">"journalEntryRef"</span>:<span class="st">"JE-TRF-A3F9B2..."</span>,
+    <span class="ky">"sourceBalance"</span>:  <span class="st">"2500.0000"</span>,
+    <span class="ky">"destBalance"</span>:    <span class="st">"5000.0000"</span>,
+    <span class="ky">"completedAt"</span>:    <span class="st">"2026-12-05T..."</span>
+  <span class="kw">}</span>
+<span class="kw">}</span></pre>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="height:100%">
+          <div class="card-title"><div class="icon" style="background:#f0fdf4">📋</div>Response Fields</div>
+          <table class="resp-table">
+            <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td>reference</td><td>Unique transfer ID starting with <strong>TRF-</strong></td></tr>
+              <tr><td>status</td><td>Always <strong>COMPLETED</strong> on 201 — no pending state</td></tr>
+              <tr><td>journalEntryRef</td><td>Immutable ledger entry — use for reconciliation</td></tr>
+              <tr><td>sourceBalance</td><td>Remaining balance of source terminal after debit</td></tr>
+              <tr><td>destBalance</td><td>New balance of destination terminal after credit</td></tr>
+              <tr><td>externalRef</td><td>Your reference, echoed back unchanged</td></tr>
+              <tr><td>feeAmount</td><td>Fee charged (0 if none configured)</td></tr>
+              <tr><td>netAmount</td><td>amount minus feeAmount</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- ══ ERROR CODES ═══════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-label">Step 5 — Error Handling</div>
+    <div class="section-title">Common Errors and How to Fix Them</div>
+
+    <div class="card">
+      <table class="creds">
+        <thead><tr><th>HTTP</th><th>Error Code</th><th>Cause</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="badge red">401</span></td>
+            <td>HMAC_SIGNATURE_ERROR</td>
+            <td>Wrong secret, wrong timestamp format, wrong body serialization</td>
+            <td>Verify secret, ensure <code>JSON.stringify(body)</code> is used exactly, timestamp is 13-digit ms</td>
+          </tr>
+          <tr>
+            <td><span class="badge red">401</span></td>
+            <td>TIMESTAMP_EXPIRED</td>
+            <td>Timestamp is more than 5 minutes old</td>
+            <td>Generate a fresh <code>Date.now()</code> timestamp per request — never reuse</td>
+          </tr>
+          <tr>
+            <td><span class="badge red">409</span></td>
+            <td>NONCE_ALREADY_USED</td>
+            <td>Same nonce sent twice</td>
+            <td>Generate a new random nonce for every request with <code>randomBytes(16).toString('hex')</code></td>
+          </tr>
+          <tr>
+            <td><span class="badge orange">403</span></td>
+            <td>FORBIDDEN</td>
+            <td>Caller IP not in T2T whitelist</td>
+            <td>Ask admin to add your server IP via <code>POST /t2t/whitelist</code></td>
+          </tr>
+          <tr>
+            <td><span class="badge orange">422</span></td>
+            <td>VALIDATION_ERROR</td>
+            <td>Insufficient balance, inactive terminal, different merchants</td>
+            <td>Check <code>GET /t2t/balance</code> before sending; both terminals must be ACTIVE and same merchant</td>
+          </tr>
+          <tr>
+            <td><span class="badge red">409</span></td>
+            <td>IDEMPOTENCY_CONFLICT</td>
+            <td>Same idempotency key reused with different parameters</td>
+            <td>Generate a fresh idempotency key for each new transfer</td>
+          </tr>
+          <tr>
+            <td><span class="badge blue">200</span></td>
+            <td>duplicate: true</td>
+            <td>Exact same request replayed (safe retry)</td>
+            <td>Not an error — the original result is returned. No double-charge.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- ══ BALANCE & HISTORY ENDPOINTS ══════════════════════════════════ -->
+  <div class="section">
+    <div class="section-label">Step 6 — Supporting Calls</div>
+    <div class="section-title">Balance Check &amp; Transaction History</div>
+
+    <div class="two-col">
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-block-title">GET /t2t/balance/:tid — Check Balance</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><span class="cm">// Always sign this request with HMAC headers</span>
+<span class="kw">const</span> res = <span class="kw">await</span> fetch(
+  `${BASE_URL}/t2t/balance/EP022162?currency=USD`,
+  { headers: buildHmacHeaders(<span class="kw">null</span>) }
+);
+<span class="kw">const</span> { data } = <span class="kw">await</span> res.json();
+<span class="cm">// data: { terminalId, balance, currency }</span>
+console.log(data.balance); <span class="cm">// "7500.0000"</span></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-block-title">GET /t2t/transfers — History</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><span class="cm">// Filter by terminal, status, currency, date range</span>
+<span class="kw">const</span> res = <span class="kw">await</span> fetch(
+  `${BASE_URL}/t2t/transfers?tid=EP022162&currency=USD&limit=20`,
+  { headers: buildHmacHeaders(<span class="kw">null</span>) }
+);
+<span class="kw">const</span> { data } = <span class="kw">await</span> res.json();
+<span class="cm">// data: { transfers: [...], hasMore, nextCursor }</span></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-block-title">GET /t2t/transfers/:reference — Lookup</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><span class="kw">const</span> ref = <span class="st">'TRF-A3F9B2C1D4E5F6...'</span>;
+<span class="kw">const</span> res = <span class="kw">await</span> fetch(
+  `${BASE_URL}/t2t/transfers/${ref}`,
+  { headers: buildHmacHeaders(<span class="kw">null</span>) }
+);
+<span class="cm">// Returns full transfer detail including journal ref</span></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-block-title">POST /t2t/transfer/status — Poll Status</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><span class="cm">// Lightweight poll — no unique nonce needed per call</span>
+<span class="kw">const</span> body = { <span class="ky">reference</span>: <span class="st">'TRF-A3F9B2...'</span> };
+<span class="cm">// OR: { idempotencyKey: 'your-original-key' }</span>
+<span class="kw">const</span> res = <span class="kw">await</span> fetch(
+  `${BASE_URL}/t2t/transfer/status`,
+  { method: <span class="st">'POST'</span>, headers: buildHmacHeaders(body), body: JSON.stringify(body) }
+);
+<span class="cm">// Returns: { reference, status, amount, ... }</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- ══ PING TEST ═════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-label">Step 7 — Connectivity Test</div>
+    <div class="section-title">Test Before You Transfer</div>
+    <div class="section-sub">Always run a ping from your server before sending real funds. It confirms your IP is whitelisted and your HMAC signature is correct.</div>
+
+    <div class="code-block">
+      <div class="code-block-header">
+        <span class="code-block-title">POST /t2t/ping — Connectivity Test</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><span class="kw">const</span> body = { <span class="ky">terminalId</span>: <span class="st">'EP022162'</span> }; <span class="cm">// optional</span>
+<span class="kw">const</span> res  = <span class="kw">await</span> fetch(`${BASE_URL}/t2t/ping`, {
+  method: <span class="st">'POST'</span>,
+  headers: buildHmacHeaders(body),
+  body: JSON.stringify(body),
+});
+<span class="kw">const</span> { data } = <span class="kw">await</span> res.json();
+
+<span class="cm">// ✅ Success response:</span>
+<span class="cm">// { reachable: true, whitelisted: true, callerIp: "...", serverTime: "..." }</span>
+
+<span class="cm">// ❌ IP not whitelisted:</span>
+<span class="cm">// { reachable: false, whitelisted: false, callerIp: "...",</span>
+<span class="cm">//   message: "Your IP is not whitelisted. Call POST /t2t/whitelist first." }</span></pre>
+    </div>
+
+    <div class="info-box green">
+      <strong>✅ You are set up correctly when ping returns:</strong>
+      <code style="font-family:var(--mono);font-size:12px">{ reachable: true, whitelisted: true }</code>
+      — only then proceed to send real transfers.
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- ══ QUICK CHECKLIST ════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-label">Summary</div>
+    <div class="section-title">Pre-Flight Checklist</div>
+
+    <div class="card">
+      <table class="creds">
+        <thead><tr><th>#</th><th>Check</th><th>How to verify</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Both terminals ACTIVE on same merchant</td><td><code>GET /t2t/terminals</code></td><td><span class="badge green">✓ Done</span></td></tr>
+          <tr><td>2</td><td>Ledger accounts provisioned (USD/EUR/GBP/AED/INR)</td><td>Script ran, 5 accounts created</td><td><span class="badge green">✓ Done</span></td></tr>
+          <tr><td>3</td><td>HMAC key issued and ACTIVE</td><td>Key <code>psk_ep022162_001</code> created</td><td><span class="badge green">✓ Done</span></td></tr>
+          <tr><td>4</td><td>Sender IP whitelisted</td><td><code>POST /t2t/ping</code> returns <code>whitelisted: true</code></td><td><span class="badge green">✓ 3 IPs listed</span></td></tr>
+          <tr><td>5</td><td>Source terminal has sufficient balance</td><td><code>GET /t2t/balance/EP022162?currency=USD</code></td><td><span class="badge orange">⚠ Fund via /t2t/inbound</span></td></tr>
+          <tr><td>6</td><td>HMAC secret stored in server env vault</td><td>Environment variable set</td><td><span class="badge blue">Your action</span></td></tr>
+          <tr><td>7</td><td>Ping test passes from sender server</td><td><code>POST /t2t/ping</code></td><td><span class="badge blue">Your action</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="info-box yellow" style="margin-top:16px">
+        <strong>⚠️ One remaining step:</strong> The terminal accounts exist but have <strong>zero balance</strong>. Before the first transfer can go through, funds must be credited into the source terminal account. An admin must call <code>POST /t2t/inbound</code> once the ACH receipt from Kenia Lopez ($5,000 USD) is confirmed on the ICICI bank statement.
+      </div>
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<!-- ══ FOOTER ═══════════════════════════════════════════════════════ -->
+<div class="footer">
+  <strong>PrimeStack Asset Gateway</strong> — Terminal-to-Terminal Transaction Guide<br/>
+  Document: T2T-GUIDE-EP022162 &nbsp;|&nbsp; Generated: December 2026 &nbsp;|&nbsp; <strong>CONFIDENTIAL — Authorized use only</strong>
+</div>
+
+<script>
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 2000);
+  });
+}
+</script>
+</body>
+</html>

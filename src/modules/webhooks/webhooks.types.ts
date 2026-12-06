@@ -16,6 +16,7 @@ export const WEBHOOK_EVENTS = [
   "PAYMENT_FAILED",
   "AML_ALERT",
   "FRAUD_ALERT",
+  "WISE_BULK_SETTLEMENT_PAYMENT_RECEIVED",
 ] as const;
 
 export type WebhookEventName = (typeof WEBHOOK_EVENTS)[number];
@@ -27,6 +28,24 @@ export interface WebhookPayload {
   reference: string | null;
   occurredAt: string;
   data: unknown;
+}
+
+/** Wise bulk settlement webhook payload (external Wise webhook format) */
+export interface WiseBulkSettlementWebhookPayload {
+  schema_version: string;
+  subscription_id: string;
+  event_type: string;
+  sent_at: string;
+  data: {
+    resource: {
+      settlement_reference: string;
+      source_currency: string;
+      source_amount: number;
+      target_amount: number;
+      amount_matched: boolean;
+    };
+    occurred_at: string;
+  };
 }
 
 /** A subscription as returned to callers — never includes the signing secret. */
@@ -46,6 +65,24 @@ export interface PublicWebhookSubscription {
 }
 
 export type WebhookDeliveryStatus = "PENDING" | "DELIVERED" | "FAILED" | "EXHAUSTED";
+
+/** Wise Bulk Settlement Webhook Data (v4.0.0) */
+export interface WiseBulkSettlementPaymentReceivedData {
+  schema_version: "4.0.0";
+  subscription_id: string;
+  event_type: "bulk-settlement#payment-received";
+  sent_at: string;
+  data: {
+    resource: {
+      settlement_reference: string;
+      source_currency: string;
+      source_amount: number;
+      target_amount: number;
+      amount_matched: boolean;
+    };
+    occurred_at: string;
+  };
+}
 
 /** Injectable HTTP client so delivery can be tested without real network calls. */
 export type FetchLike = (
